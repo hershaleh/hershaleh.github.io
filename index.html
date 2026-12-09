@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="האתר הרשמי — מידע, כלים ושירותים במקום אחד.">
+  <title>האתר שלנו</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#111d30;--line:#26364d;--text:#edf4ff;--muted:#a9b8cc;--accent:#55d6be}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% -15%,#1b3650 0,transparent 55%),var(--bg);color:var(--text);min-height:100vh;line-height:1.7}
+    .wrap{width:min(1080px,calc(100% - 40px));margin:auto}
+    header{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
+    .brand{font-size:1.15rem;font-weight:700;letter-spacing:.2px}
+    .brand span{color:var(--accent)}
+    nav a{color:var(--muted);text-decoration:none;margin-right:24px;font-size:.95rem}
+    nav a:hover{color:var(--accent)}
+    main{padding:90px 0 76px;text-align:center}
+    .eyebrow{display:inline-block;border:1px solid #55d6be55;color:var(--accent);border-radius:99px;padding:5px 14px;font-size:.88rem}
+    h1{font-size:clamp(2.3rem,6vw,4.5rem);line-height:1.15;margin:24px 0 18px}
+    h1 span{color:var(--accent)}
+    .lead{max-width:650px;margin:0 auto;color:var(--muted);font-size:1.15rem}
+    .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+    .btn{display:inline-block;padding:11px 22px;border-radius:10px;text-decoration:none;font-weight:700}
+    .primary{background:var(--accent);color:#09201e}
+    .secondary{border:1px solid var(--line);color:var(--text)}
+    section{padding:30px 0 78px}
+    .section-title{text-align:center;font-size:1.7rem;margin:0 0 10px}
+    .section-lead{text-align:center;color:var(--muted);margin:0 0 28px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .card{background:linear-gradient(145deg,#142238,#101a2b);border:1px solid var(--line);border-radius:16px;padding:24px;min-height:160px}
+    .card .symbol{font-size:1.5rem;color:var(--accent)}
+    .card h3{margin:8px 0 4px}
+    .card p{margin:0;color:var(--muted);font-size:.95rem}
+    footer{border-top:1px solid #ffffff12;padding:24px 0;color:var(--muted);text-align:center;font-size:.9rem}
+    @media(max-width:700px){header{height:auto;padding:18px 0;align-items:flex-start;gap:12px;flex-direction:column}nav a{margin:0 0 0 18px}main{padding:65px 0 55px}.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">האתר <span>שלנו</span></div>
+      <nav aria-label="ניווט ראשי">
+        <a href="#home">ראשי</a>
+        <a href="#services">מה תמצאו כאן</a>
+        <a href="#about">אודות</a>
+      </nav>
+    </header>
+    <main id="home">
+      <div class="eyebrow">ברוכים הבאים</div>
+      <h1>כל מה שצריך,<br><span>במקום אחד.</span></h1>
+      <p class="lead">אנחנו בונים כאן בית דיגיטלי חדש. בהמשך יעלו לכאן כלים, תוכנות ושירותים שימושיים — בצורה מסודרת ונוחה.</p>
+      <div class="actions">
+        <a class="btn primary" href="#services">לגלות מה מתוכנן</a>
+        <a class="btn secondary" href="#about">קצת על האתר</a>
+      </div>
+    </main>
+    <section id="services">
+      <h2 class="section-title">מה תמצאו כאן?</h2>
+      <p class="section-lead">האתר מתפתח — אלה התחומים שנוכל להוסיף בהמשך.</p>
+      <div class="grid">
+        <article class="card"><div class="symbol">✦</div><h3>כלים שימושיים</h3><p>כלים קטנים ונוחים למשימות יומיומיות.</p></article>
+        <article class="card"><div class="symbol">⌘</div><h3>תוכנות ושירותים</h3><p>גישה מסודרת לפרויקטים וליישומים שנפתח.</p></article>
+        <article class="card"><div class="symbol">◎</div><h3>עדכונים ומידע</h3><p>מקום מרכזי להודעות, מדריכים ותוכן חדש.</p></article>
+      </div>
+    </section>
+    <section id="about">
+      <h2 class="section-title">מתחילים לבנות</h2>
+      <p class="section-lead">זהו שלד ראשוני. את השם, התוכן, הצבעים והקישורים נתאים יחד לפני הפרסום.</p>
+    </section>
+    <footer>© <span id="year"></span> האתר שלנו · כל הזכויות שמורות</footer>
+  </div>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
