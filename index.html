@@ -3,74 +3,148 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <meta name="description" content="האתר הרשמי — מידע, כלים ושירותים במקום אחד.">
-  <title>האתר שלנו</title>
+  <meta name="theme-color" content="#f4f1e9">
+  <meta name="description" content="מקום אחד לפרויקטים, כלים ותוכן שימושי.">
+  <title>המרחב שלנו</title>
   <style>
-    :root{color-scheme:dark;--bg:#0b1220;--panel:#111d30;--line:#26364d;--text:#edf4ff;--muted:#a9b8cc;--accent:#55d6be}
+    :root{color-scheme:light;--paper:#f4f1e9;--ink:#17221f;--muted:#69736d;--green:#315c4b;--lime:#c7e36b;--line:#d9ded5;--white:#fffefa}
     *{box-sizing:border-box}
-    body{margin:0;font-family:Arial,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% -15%,#1b3650 0,transparent 55%),var(--bg);color:var(--text);min-height:100vh;line-height:1.7}
-    .wrap{width:min(1080px,calc(100% - 40px));margin:auto}
-    header{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
-    .brand{font-size:1.15rem;font-weight:700;letter-spacing:.2px}
-    .brand span{color:var(--accent)}
-    nav a{color:var(--muted);text-decoration:none;margin-right:24px;font-size:.95rem}
-    nav a:hover{color:var(--accent)}
-    main{padding:90px 0 76px;text-align:center}
-    .eyebrow{display:inline-block;border:1px solid #55d6be55;color:var(--accent);border-radius:99px;padding:5px 14px;font-size:.88rem}
-    h1{font-size:clamp(2.3rem,6vw,4.5rem);line-height:1.15;margin:24px 0 18px}
-    h1 span{color:var(--accent)}
-    .lead{max-width:650px;margin:0 auto;color:var(--muted);font-size:1.15rem}
-    .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px}
-    .btn{display:inline-block;padding:11px 22px;border-radius:10px;text-decoration:none;font-weight:700}
-    .primary{background:var(--accent);color:#09201e}
-    .secondary{border:1px solid var(--line);color:var(--text)}
-    section{padding:30px 0 78px}
-    .section-title{text-align:center;font-size:1.7rem;margin:0 0 10px}
-    .section-lead{text-align:center;color:var(--muted);margin:0 0 28px}
-    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-    .card{background:linear-gradient(145deg,#142238,#101a2b);border:1px solid var(--line);border-radius:16px;padding:24px;min-height:160px}
-    .card .symbol{font-size:1.5rem;color:var(--accent)}
-    .card h3{margin:8px 0 4px}
-    .card p{margin:0;color:var(--muted);font-size:.95rem}
-    footer{border-top:1px solid #ffffff12;padding:24px 0;color:var(--muted);text-align:center;font-size:.9rem}
-    @media(max-width:700px){header{height:auto;padding:18px 0;align-items:flex-start;gap:12px;flex-direction:column}nav a{margin:0 0 0 18px}main{padding:65px 0 55px}.grid{grid-template-columns:1fr}}
+    html{scroll-behavior:smooth;scroll-padding-top:90px}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,"Segoe UI",sans-serif;line-height:1.65;overflow-x:hidden}
+    a{color:inherit}
+    .shell{width:min(1160px,calc(100% - 56px));margin:auto}
+    .topbar{height:88px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:relative;z-index:5}
+    .brand{font-size:1.08rem;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:11px}
+    .brand-mark{width:34px;height:34px;border-radius:50%;background:var(--green);display:grid;place-items:center;color:var(--lime);font-size:18px;transform:rotate(-12deg)}
+    .nav{display:flex;gap:32px}.nav a{text-decoration:none;color:var(--muted);font-size:.92rem;position:relative;padding:8px 0}
+    .nav a:after{content:"";position:absolute;right:0;bottom:2px;width:0;height:2px;background:var(--green);transition:width .3s ease}
+    .nav a:hover{color:var(--ink)}.nav a:hover:after{width:100%}
+    .top-note{font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:9px}.live-dot{width:7px;height:7px;border-radius:50%;background:#8aa64d;box-shadow:0 0 0 4px #8aa64d20}
+    .hero{min-height:650px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:6%;padding:72px 0 84px;position:relative}
+    .hero-copy{position:relative;z-index:2}
+    .kicker{display:flex;align-items:center;gap:12px;color:var(--green);font-size:.86rem;font-weight:700;letter-spacing:.3px}
+    .kicker:before{content:"";width:34px;height:1px;background:var(--green)}
+    h1{font-size:clamp(3.4rem,7.4vw,6.9rem);line-height:.99;letter-spacing:-.075em;margin:27px 0 26px;font-weight:800}
+    h1 em{font-style:normal;color:var(--green);display:inline-block}
+    .hero-text{max-width:470px;color:var(--muted);font-size:1.12rem;line-height:1.9}
+    .hero-actions{display:flex;align-items:center;gap:23px;margin-top:35px}
+    .button{display:inline-flex;align-items:center;gap:15px;text-decoration:none;background:var(--green);color:white;border-radius:4px;padding:14px 21px;font-size:.94rem;transition:transform .25s,background .25s}
+    .button:hover{transform:translateY(-4px);background:#244838}.button span{font-size:1.2rem;transition:transform .25s}.button:hover span{transform:translateX(-5px)}
+    .text-link{text-decoration:none;font-size:.92rem;border-bottom:1px solid #9aa59b;padding-bottom:4px}
+    .visual{height:470px;position:relative;isolation:isolate}
+    .visual:before{content:"";position:absolute;width:78%;height:88%;background:#dfe6d7;right:9%;top:6%;border-radius:48% 48% 3px 3px;transform:rotate(5deg);animation:floatShape 8s ease-in-out infinite}
+    .visual-frame{position:absolute;inset:9% 15% 5% 5%;overflow:hidden;background:#315c4b;clip-path:polygon(8% 0,100% 0,100% 100%,0 100%,0 12%);box-shadow:0 25px 60px #1d39231c}
+    .visual-frame:before,.visual-frame:after{content:"";position:absolute;border:1px solid #ffffff55;border-radius:50%;width:68%;aspect-ratio:1;left:16%;top:16%;animation:orbit 22s linear infinite}
+    .visual-frame:after{width:43%;left:28%;top:29%;animation-direction:reverse;animation-duration:16s}
+    .sun{position:absolute;width:36%;aspect-ratio:1;border-radius:50%;background:var(--lime);top:18%;right:29%;box-shadow:0 0 75px #d5ed8c55;animation:sunPulse 5s ease-in-out infinite}
+    .arc{position:absolute;width:100%;height:55%;bottom:-9%;left:0;border:1px solid #ffffff75;border-radius:50% 50% 0 0;transform:scale(1.4)}
+    .visual-word{position:absolute;bottom:12%;right:10%;color:white;font-size:clamp(2rem,4vw,3.7rem);font-weight:800;letter-spacing:-.06em;line-height:1}
+    .visual-index{position:absolute;left:7%;top:9%;color:#ffffffa8;font-size:.8rem;letter-spacing:2px;writing-mode:vertical-rl}
+    .side-caption{position:absolute;bottom:3%;left:0;color:var(--muted);font-size:.78rem;letter-spacing:.5px}
+    .scroll-cue{position:absolute;bottom:23px;right:0;display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.75rem}
+    .scroll-line{height:1px;width:42px;background:var(--green);transform-origin:right;animation:lineGrow 2s ease-in-out infinite}
+    .intro{border-top:1px solid var(--line);padding:105px 0 95px;display:grid;grid-template-columns:.7fr 1.3fr;gap:10%}
+    .section-tag{color:var(--green);font-size:.82rem;font-weight:700}
+    h2{font-size:clamp(2.1rem,4vw,3.5rem);letter-spacing:-.06em;line-height:1.1;margin:15px 0 0}
+    .intro-copy{font-size:1.35rem;line-height:1.8;max-width:690px;margin:0;color:#49564e}
+    .services{padding:78px 0 115px;background:#e9ece4}
+    .section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:42px;gap:25px}
+    .section-head p{color:var(--muted);max-width:320px;margin:0 0 4px}
+    .service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .service{background:var(--white);min-height:265px;padding:28px 27px 25px;position:relative;overflow:hidden;border:1px solid #dfe4db;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s}
+    .service:hover{transform:translateY(-9px);box-shadow:0 22px 45px #233b2b12}
+    .service-number{font-size:.78rem;color:#8a958a;letter-spacing:1px}
+    .service-icon{width:48px;height:48px;border:1px solid #cbd6c8;border-radius:50%;display:grid;place-items:center;color:var(--green);font-size:1.3rem;margin:27px 0 18px;transition:background .3s,color .3s,transform .5s}
+    .service:hover .service-icon{background:var(--green);color:var(--lime);transform:rotate(12deg)}
+    .service h3{font-size:1.25rem;margin:0 0 8px}.service p{color:var(--muted);font-size:.93rem;margin:0;max-width:290px}
+    .service:after{content:"";position:absolute;width:100px;height:100px;border:1px solid #e3e9df;border-radius:50%;left:-52px;bottom:-55px;transition:transform .5s}.service:hover:after{transform:scale(1.7)}
+    .closing{padding:112px 0 120px;text-align:center;position:relative;overflow:hidden}
+    .closing:before{content:"";position:absolute;width:370px;height:370px;border:1px solid var(--line);border-radius:50%;left:calc(50% - 185px);top:25px;pointer-events:none}
+    .closing h2{max-width:680px;margin:18px auto 20px}.closing p{color:var(--muted);margin:0 auto 28px;max-width:500px}
+    footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:.84rem}
+    .footer-inner{display:flex;justify-content:space-between;gap:20px}
+    /* Scroll entrances: elements stay hidden only when motion is supported and JS is active. */
+    .reveal{opacity:0;transform:translateY(34px);transition:opacity .85s cubic-bezier(.2,.7,.2,1),transform .85s cubic-bezier(.2,.7,.2,1);transition-delay:var(--delay,0ms)}
+    .reveal.from-right{transform:translateX(42px)}.reveal.from-left{transform:translateX(-42px)}.reveal.scale-in{transform:scale(.94)}
+    .reveal.is-visible{opacity:1;transform:none}
+    .hero .reveal{animation:heroEnter .9s both;animation-delay:var(--delay,0ms)}
+    @keyframes heroEnter{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes floatShape{0%,100%{transform:rotate(5deg) translateY(0)}50%{transform:rotate(2deg) translateY(-13px)}}
+    @keyframes orbit{to{transform:rotate(360deg)}}
+    @keyframes sunPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+    @keyframes lineGrow{0%,100%{transform:scaleX(.45);opacity:.5}50%{transform:scaleX(1);opacity:1}}
+    @media(max-width:800px){.shell{width:min(100% - 36px,620px)}.topbar{height:74px}.top-note{display:none}.nav{gap:18px}.hero{grid-template-columns:1fr;padding:65px 0 80px;gap:25px}.hero h1{font-size:clamp(3.4rem,14vw,6rem)}.visual{height:390px;width:min(100%,500px);margin:0 auto}.side-caption{bottom:-5px}.intro{grid-template-columns:1fr;gap:24px;padding:75px 0}.intro-copy{font-size:1.15rem}.services{padding:70px 0 80px}.service-grid{grid-template-columns:1fr}.service{min-height:220px}.section-head{align-items:start;flex-direction:column}.closing{padding:85px 0}.footer-inner{flex-direction:column;gap:5px}}
+    @media(max-width:430px){.shell{width:calc(100% - 30px)}.brand{font-size:1rem}.nav{gap:13px}.nav a{font-size:.82rem}.hero-actions{gap:17px;flex-wrap:wrap}.visual{height:330px}.scroll-cue{bottom:12px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="brand">האתר <span>שלנו</span></div>
-      <nav aria-label="ניווט ראשי">
-        <a href="#home">ראשי</a>
-        <a href="#services">מה תמצאו כאן</a>
-        <a href="#about">אודות</a>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="המרחב שלנו - ראשי"><span class="brand-mark">מ</span><span>המרחב שלנו</span></a>
+      <nav class="nav" aria-label="ניווט ראשי">
+        <a href="#home">ראשי</a><a href="#about">הגישה שלנו</a><a href="#services">מה בפנים</a>
       </nav>
+      <div class="top-note"><span class="live-dot"></span> מתעדכנים ובונים</div>
     </header>
-    <main id="home">
-      <div class="eyebrow">ברוכים הבאים</div>
-      <h1>כל מה שצריך,<br><span>במקום אחד.</span></h1>
-      <p class="lead">אנחנו בונים כאן בית דיגיטלי חדש. בהמשך יעלו לכאן כלים, תוכנות ושירותים שימושיים — בצורה מסודרת ונוחה.</p>
-      <div class="actions">
-        <a class="btn primary" href="#services">לגלות מה מתוכנן</a>
-        <a class="btn secondary" href="#about">קצת על האתר</a>
+
+    <main id="home" class="hero">
+      <div class="hero-copy">
+        <div class="kicker reveal" style="--delay:100ms">מקום לרעיונות טובים</div>
+        <h1 class="reveal" style="--delay:220ms">דברים טובים<br>קורים <em>בפשטות.</em></h1>
+        <p class="hero-text reveal" style="--delay:360ms">מרחב דיגיטלי אחד שמרכז פרויקטים, כלים ותוכן שימושי. בלי רעש מסביב — רק דברים שעובדים ונעים להשתמש בהם.</p>
+        <div class="hero-actions reveal" style="--delay:490ms"><a class="button" href="#services">בואו להכיר <span>←</span></a><a class="text-link" href="#about">מה הסיפור שלנו?</a></div>
       </div>
+      <div class="visual reveal scale-in" style="--delay:250ms" aria-label="איור מופשט בגווני ירוק">
+        <div class="visual-frame"><div class="sun"></div><div class="arc"></div><div class="visual-index">STUDIO / 001</div><div class="visual-word">לחשוב.<br>ליצור.</div></div>
+        <div class="side-caption">רעיון קטן. אפשרויות גדולות.</div>
+      </div>
+      <div class="scroll-cue"><span class="scroll-line"></span> ממשיכים למטה</div>
     </main>
-    <section id="services">
-      <h2 class="section-title">מה תמצאו כאן?</h2>
-      <p class="section-lead">האתר מתפתח — אלה התחומים שנוכל להוסיף בהמשך.</p>
-      <div class="grid">
-        <article class="card"><div class="symbol">✦</div><h3>כלים שימושיים</h3><p>כלים קטנים ונוחים למשימות יומיומיות.</p></article>
-        <article class="card"><div class="symbol">⌘</div><h3>תוכנות ושירותים</h3><p>גישה מסודרת לפרויקטים וליישומים שנפתח.</p></article>
-        <article class="card"><div class="symbol">◎</div><h3>עדכונים ומידע</h3><p>מקום מרכזי להודעות, מדריכים ותוכן חדש.</p></article>
-      </div>
+
+    <section class="intro" id="about">
+      <div class="reveal from-right"><div class="section-tag">01 / הגישה שלנו</div><h2>פחות עומס.<br>יותר תכל'ס.</h2></div>
+      <p class="intro-copy reveal from-left" style="--delay:140ms">האינטרנט מלא באפשרויות. אנחנו רוצים לאסוף את השימושיות שבהן למקום אחד ברור, נוח ומדויק. כל פרויקט מקבל מקום, וכל פרט נועד להפוך את השימוש לפשוט יותר.</p>
     </section>
-    <section id="about">
-      <h2 class="section-title">מתחילים לבנות</h2>
-      <p class="section-lead">זהו שלד ראשוני. את השם, התוכן, הצבעים והקישורים נתאים יחד לפני הפרסום.</p>
-    </section>
-    <footer>© <span id="year"></span> האתר שלנו · כל הזכויות שמורות</footer>
   </div>
-  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+
+  <section class="services" id="services">
+    <div class="shell">
+      <div class="section-head reveal"><div><div class="section-tag">02 / מה תמצאו כאן</div><h2>נבנה סביב<br>מה שבאמת שימושי.</h2></div><p>המרחב הזה עוד מתפתח. הנה כמה מהכיוונים שאנחנו עובדים עליהם.</p></div>
+      <div class="service-grid">
+        <article class="service reveal" style="--delay:0ms"><div class="service-number">01 — כלים</div><div class="service-icon">⌁</div><h3>כלים קטנים, עזרה גדולה</h3><p>פתרונות פשוטים למשימות יומיומיות, בלי התקנות מיותרות.</p></article>
+        <article class="service reveal" style="--delay:130ms"><div class="service-number">02 — פרויקטים</div><div class="service-icon">◫</div><h3>מקומות לדברים חדשים</h3><p>פרויקטים, יישומים ורעיונות שמקבלים כאן בית מסודר.</p></article>
+        <article class="service reveal" style="--delay:260ms"><div class="service-number">03 — ידע</div><div class="service-icon">↗</div><h3>מידע בגובה העיניים</h3><p>מדריכים, עדכונים ותוכן שאפשר באמת להיעזר בו.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing shell">
+    <div class="reveal">
+      <div class="section-tag">03 / ממשיכים מכאן</div>
+      <h2>זה רק ההתחלה.<br>יש עוד מה לבנות.</h2>
+      <p>אנחנו מוסיפים, משפרים ומדייקים. כדאי לחזור ולראות מה חדש.</p>
+      <a class="button" href="#home">בחזרה לראש העמוד <span>↑</span></a>
+    </div>
+  </section>
+
+  <footer><div class="shell footer-inner"><span>© <span id="year"></span> המרחב שלנו</span><span>נבנה בקפידה, פרט לפרט.</span></div></footer>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const items = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.14, rootMargin: '0px 0px -55px 0px' });
+      items.forEach(item => observer.observe(item));
+    } else {
+      items.forEach(item => item.classList.add('is-visible'));
+    }
+  </script>
 </body>
 </html>
