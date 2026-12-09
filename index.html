@@ -96,6 +96,37 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:#7d857a;font:10px v
 @media(max-width:800px){.wrap{width:calc(100% - 38px)}.header-index{display:none}.section{padding:88px 0}.project-card{height:275px}.section-top{align-items:start;flex-direction:column}.section-intro{max-width:420px}}
 @media(max-width:560px){header{height:70px}.nav{gap:15px}.nav a{font-size:11px}.wordmark{font-size:13px}.hero{min-height:calc(100svh - 70px);padding:48px 0 80px}.hero-meta{font-size:8px}.avatar-stage{width:218px;height:218px;margin-bottom:28px}.avatar-stage img{width:188px;height:188px}h1{font-size:clamp(58px,17vw,92px)}.hero-desc{max-width:310px}.action{height:49px;padding:0 17px;font-size:12px}.side-note{display:none}.project-grid{grid-template-columns:1fr;gap:11px}.project-card{height:250px}.section-top{margin-bottom:30px}.lab-frame{min-height:290px}.lab-orbit{width:210px}.lab-core{width:72px;height:72px}.footer-row{flex-direction:column;gap:8px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+
+/* Typography balance pass */
+@media (min-width: 561px){
+  h1{font-size:clamp(58px,7.2vw,92px);line-height:1.04;letter-spacing:-.055em}
+  h2{font-size:clamp(38px,4.5vw,58px);line-height:1.08;letter-spacing:-.05em}
+}
+@media (max-width:560px){
+  h1{font-size:clamp(48px,12vw,66px);line-height:1.08;letter-spacing:-.045em}
+  h2{font-size:clamp(36px,9vw,46px);line-height:1.1;letter-spacing:-.04em}
+}
+.hero-meta{font-size:11px;letter-spacing:.07em}
+.overline,.section-code{font-size:12px;letter-spacing:.12em}
+.nav a{font-size:14px}
+.header-index,.side-note,.scroll-cue{font-size:11px;letter-spacing:.1em}
+.hero-desc{font-size:17px;line-height:1.75}
+.section-intro{font-size:15px;line-height:1.8}
+.card-top{font-size:11px}
+.card-label{font-size:16px}
+.card-status{font-size:10px;letter-spacing:.07em}
+.pager-count{font-size:12px}
+.lab-tag,.lab-copy{font-size:11px;letter-spacing:.08em}
+.contact-copy{font-size:16px;line-height:1.8}
+footer{font-size:11px}
+@media(max-width:560px){
+ .nav a{font-size:12px}
+ .hero-meta{font-size:9px}
+ .section-code,.overline{font-size:11px}
+ .section-intro{font-size:14px}
+ .card-top,.card-status,.lab-tag,.lab-copy{font-size:10px}
+}
+
 </style>
 </head>
 <body>
