@@ -38,7 +38,14 @@ function initScene() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = false; // Stop rotation immediately when the mouse is released.
+  controls.enableDamping = false;
+  controls.dampingFactor = 1;
+  controls.autoRotate = false;
+  // Explicitly clear any remaining control delta as soon as a drag ends.
+  controls.addEventListener('end', () => {
+    controls.enableDamping = false;
+    controls.update();
+  });
   controls.target.set(0, 1, 0);
   scene.add(new THREE.HemisphereLight(0xdceaff, 0x344052, 2.0));
   const key = new THREE.DirectionalLight(0xffffff, 2.5);
