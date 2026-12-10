@@ -256,12 +256,13 @@ async function loadModel(file) {
   $('loadingState').innerHTML = `<span class="loader"></span><strong id="loadingMessage">מתחיל לקרוא: ${file.name} · ${(file.size / 1024 / 1024).toFixed(1)} MB · 0%</strong>`;
   $('errorState').hidden = true;
   setStatus('קורא קובץ...');
-  clearModel();
 
   try {
     const arrayBuffer = await file.arrayBuffer();
     if (!arrayBuffer || arrayBuffer.byteLength < 20) throw new Error('הקובץ ריק או קטן מדי ואינו GLB תקין.');
     const message = $('loadingMessage');
+    if (message) message.textContent = 'מנקה מודל קודם...';
+    clearModel();
     if (message) message.textContent = 'מפענח גאומטריה וטקסטורות...';
     setStatus('מפענח מודל...');
     const gltf = await loader.parseAsync(arrayBuffer, '');
