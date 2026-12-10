@@ -1,27 +1,39 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="he">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>הערשלה</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title></title>
 <style>
 *{box-sizing:border-box}
-html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
-model-viewer{display:block;width:100vw;height:100vh;height:100dvh;background:transparent;--poster-color:transparent;outline:none}
+html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:#000}
+body{position:fixed;inset:0}
+model-viewer{
+ display:block;
+ position:fixed;
+ inset:0;
+ width:100vw;
+ height:100vh;
+ height:100dvh;
+ margin:0;
+ padding:0;
+ border:0;
+ background:#000;
+ --poster-color:#000;
+ outline:none;
+}
 </style>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js"></script>
 </head>
 <body>
 <model-viewer
  src="./Hershele_Web.glb"
- alt="דמות תלת־ממדית"
+ alt=""
  camera-controls
  auto-rotate
  rotation-per-second="18deg"
- autoplay
- animation-name="walk-think-378989"
- animation-loop
  interaction-prompt="none"
  shadow-intensity="1"
  exposure="1">
