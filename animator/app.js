@@ -128,11 +128,11 @@ function updateJointMarkers() {
   const host = $('jointMarkers');
   if (!host || !camera || !viewport) return;
   const width = viewport.clientWidth, height = viewport.clientHeight;
+  if (modelRoot) modelRoot.updateMatrixWorld(true);
   host.querySelectorAll('.model-joint-marker').forEach(button => {
     const name = button.dataset.joint;
     const bones = rigBonesByName.get(name) || [];
     if (!modelRoot || !bones.length || !button.isConnected) { button.hidden = true; return; }
-    modelRoot.updateMatrixWorld(true);
     const point = new THREE.Vector3();
     bones[0].getWorldPosition(point);
     point.project(camera);
