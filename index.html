@@ -113,6 +113,25 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#85877f;font:11px v
 .portrait-wrap:after{top:35px;left:22px}
 .portrait-wrap model-viewer{display:block;width:100%;height:100%;background:transparent;--poster-color:transparent;outline:none}
 @media(max-width:560px){.portrait-wrap{width:min(300px,82vw);height:330px;margin:18px auto 16px}}
+/* Full-screen 3D character stage — no circular portrait frame */
+.hero{min-height:calc(100svh - 82px);padding:0;overflow:hidden}
+.hero-inner{width:100%;max-width:none;min-height:calc(100svh - 82px);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 20px 76px}
+.portrait-wrap{position:absolute;inset:0 auto 0 50%;transform:translateX(-50%);width:100vw;height:100%;margin:0;display:block;z-index:0}
+.portrait-wrap:before,.portrait-wrap:after,.portrait-orbit{display:none!important}
+.portrait-wrap model-viewer{display:block;width:100%;height:100%;background:transparent;--poster-color:transparent;outline:none}
+.hero-inner>:not(.portrait-wrap){position:relative;z-index:2;text-shadow:0 1px 12px #f7f6f1b8}
+.hero-kicker{background:#f7f6f1d9;backdrop-filter:blur(6px)}
+.hero-title{margin-top:12px}
+.hero-subtitle{background:#f7f6f1c9;padding:3px 12px;border-radius:8px}
+.hero-links{margin-top:18px}
+.hero-bottom{z-index:3}
+@media(max-width:560px){
+ .hero{min-height:calc(100svh - 70px)}
+ .hero-inner{min-height:calc(100svh - 70px);padding:0 12px 72px}
+ .portrait-wrap{width:100vw;height:100%}
+ .hero-title{font-size:clamp(36px,9vw,52px)}
+}
+
 </style>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js"></script>
 </head>
