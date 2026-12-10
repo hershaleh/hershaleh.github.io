@@ -107,6 +107,7 @@ function clearModel() {
   $('playAnimation').disabled = true;
   $('exportButton').disabled = true;
   $('modelCard').hidden = true;
+  $('analyzeButton').disabled = true;
   $('emptyState').hidden = false;
   viewport.classList.remove('has-model');
   $('viewportHint').hidden = true;
@@ -147,7 +148,10 @@ function updateStats(root) {
   $('checkMesh').classList.toggle('done', !!s.meshes);
   $('checkSkeleton').textContent = s.bones ? '✓' : '○';
   $('checkSkeleton').classList.toggle('done', !!s.bones);
-  $('checkPose').textContent = '…';
+  const bounds = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3());
+  const upright = bounds.y > Math.max(bounds.x, bounds.z) * 1.15;
+  $('checkPose').textContent = upright ? '✓' : '…';
+  $('checkPose').classList.toggle('done', upright);
   $('modelNotice').textContent = s.bones
     ? `זוהו ${s.bones} עצמות ו-${s.skinned} רשתות מחוברות לשלד. אפשר להציג את השלד.`
     : 'המודל נטען ללא שלד. השלב הבא יהיה זיהוי מפרקים, יצירת שלד וחיבור אוטומטי לרשת.';
@@ -232,6 +236,7 @@ async function loadModel(file) {
     $('stageTitle').textContent = file.name;
     $('exportButton').disabled = false;
     updateStats(modelRoot);
+    $('analyzeButton').disabled = false;
     buildAnimationList(activeAnimations);
     $('playAnimation').disabled = !activeAnimations.length;
     $('playAnimation').textContent = '▶';
