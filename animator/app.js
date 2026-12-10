@@ -16,6 +16,10 @@ let currentClip = null;
 let currentFileName = 'hershele-model';
 let skeletonHelpers = [];
 let morphControls = [];
+let rigBonesByName = new Map();
+let rigJointPositions = new Map();
+let rigBounds = null;
+let selectedRigJoint = null;
 let toastTimer;
 
 function toast(message) {
@@ -149,6 +153,8 @@ function clearModel() {
   skeletonHelpers.forEach((helper) => scene.remove(helper));
   skeletonHelpers = [];
   modelRoot = null;
+  rigBonesByName = new Map(); rigJointPositions = new Map(); rigBounds = null; selectedRigJoint = null;
+  renderRigEditor();
   $('skeletonToggle').disabled = true;
   $('playAnimation').disabled = true;
   $('exportButton').disabled = true;
@@ -387,6 +393,34 @@ function autoRigModel() {
     {name:'RightLowerLeg',p:P(midX+w*.10,y+h*.19,midZ),parent:16},
     {name:'RightFoot',p:P(midX+w*.10,y+h*.035,midZ+d*.09),parent:17}
   ];
+  // Add finger chains and toe joints to the base body rig.
+  const fingerNames = ['Thumb','Index','Middle','Ring','Pinky'];
+  const fingerSpread = [-0.30,-0.12,0,0.14,0.28];
+  [[8,-1],[12,1]].forEach(([handIndex,side]) => {
+    fingerNames.forEach((finger, fi) => {
+      let parent = handIndex;
+      const base = joints[handIndex].p.clone();
+      for (let segment = 1; segment <= 3; segment++) {
+        const length = w * (fi === 0 ? 0.032 : 0.042);
+        const p = P(
+          base.x + side * length * segment,
+          base.y + fingerSpread[fi] * w * 0.10 * segment,
+          base.z + (fi === 0 ? d * 0.035 * segment : 0)
+        );
+        const index = joints.length;
+        joints.push({name:`${side < 0 ? 'Left' : 'Right'}${finger}${segment}`,p,parent});
+        parent = index;
+      }
+    });
+  });
+  [[15,-1],[18,1]].forEach(([footIndex,side]) => {
+    let parent = footIndex;
+    for (let segment = 1; segment <= 2; segment++) {
+      const index = joints.length;
+      joints.push({name:`${side < 0 ? 'Left' : 'Right'}Toe${segment}`,p:P(joints[footIndex].p.x,joints[footIndex].p.y,joints[footIndex].p.z+d*.055*segment),parent});
+      parent = index;
+    }
+  });
   const meshes = [];
   modelRoot.traverse(obj => { if (obj.isMesh && !obj.isSkinnedMesh && obj.geometry?.attributes?.position) meshes.push(obj); });
   if (!meshes.length) { toast('לא נמצאו רשתות שאפשר לחבר לשלד'); return; }
@@ -450,6 +484,15 @@ function autoRigModel() {
   }
   if (!converted) { toast('לא ניתן היה לחבר את הרשתות לשלד'); return; }
   modelRoot.updateMatrixWorld(true);
+  rigBounds = worldBox.clone();
+  rigJointPositions = new Map(joints.map(j => [j.name, j.p.clone()]));
+  rigBonesByName = new Map();
+  modelRoot.traverse(obj => {
+    if (obj.isSkinnedMesh && obj.skeleton) obj.skeleton.bones.forEach(bone => {
+      if (!rigBonesByName.has(bone.name)) rigBonesByName.set(bone.name, []);
+      rigBonesByName.get(bone.name).push(bone);
+    });
+  });
   $('skeletonToggle').disabled = false;
   skeletonHelpers.forEach(helper => scene.remove(helper));
   skeletonHelpers = [];
@@ -473,11 +516,73 @@ function autoRigModel() {
   $('skeletonToggle').classList.toggle('selected', skeletonHelpers.length > 0);
 
   updateStats(modelRoot);
-  $('modelNotice').textContent = 'נוצר שלד בסיסי ניסיוני בן 19 עצמות והוא מוצג כעת בקווים כתומים. החיבור מבוסס על מיקום הקודקודים, ולכן ייתכנו עיוותים במפרקים ובאזורים מורכבים.';
+  renderRigEditor();
+  $('modelNotice').textContent = `נוצר שלד ניסיוני בן ${joints.length} עצמות, כולל אצבעות ובהונות. אפשר לבחור מפרק ולכוונן את מיקומו. החיבור האוטומטי עדיין עשוי לדרוש תיקון ידני.`;
   $('exportButton').disabled = false;
   toast(`נוצר שלד בסיסי וחוברו ${converted} רשתות`);
 }
 
+function renderRigEditor() {
+  const list = $('jointList');
+  const svg = $('rigMap');
+  if (!list || !svg) return;
+  list.innerHTML = '';
+  svg.querySelectorAll('.joint-marker').forEach(node => node.remove());
+  const names = [...rigJointPositions.keys()];
+  if (!modelRoot || !names.length || !rigBounds) {
+    list.innerHTML = '<div class="empty-list">לאחר יצירת שלד, נקודות המפרקים יופיעו כאן.</div>';
+    $('jointX').disabled = $('jointY').disabled = $('jointZ').disabled = true;
+    $('jointSelection').textContent = 'אין מפרק נבחר';
+    return;
+  }
+  const min = rigBounds.min, max = rigBounds.max;
+  names.forEach(name => {
+    const point = rigJointPositions.get(name);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'joint-choice' + (name === selectedRigJoint ? ' active' : '');
+    button.textContent = name.replace(/([A-Z])/g,' $1').trim();
+    button.addEventListener('click', () => selectRigJoint(name));
+    list.append(button);
+    const marker = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    marker.setAttribute('class','joint-marker' + (name === selectedRigJoint ? ' active' : ''));
+    marker.setAttribute('cx', String(90 + ((point.x-min.x)/Math.max(max.x-min.x,0.001))*100));
+    marker.setAttribute('cy', String(22 + (1-(point.y-min.y)/Math.max(max.y-min.y,0.001))*246));
+    marker.setAttribute('r', name === selectedRigJoint ? '5.5' : '3.8');
+    marker.setAttribute('data-joint',name);
+    marker.addEventListener('click', () => selectRigJoint(name));
+    svg.append(marker);
+  });
+  if (!selectedRigJoint || !rigJointPositions.has(selectedRigJoint)) selectedRigJoint = names[0];
+  selectRigJoint(selectedRigJoint);
+}
+function selectRigJoint(name) {
+  if (!rigJointPositions.has(name)) return;
+  selectedRigJoint = name;
+  const p = rigJointPositions.get(name);
+  $('jointSelection').textContent = name.replace(/([A-Z])/g,' $1').trim();
+  const span = rigBounds ? rigBounds.getSize(new THREE.Vector3()) : new THREE.Vector3(1,1,1);
+  [['jointX',p.x,rigBounds?.min.x,rigBounds?.max.x],['jointY',p.y,rigBounds?.min.y,rigBounds?.max.y],['jointZ',p.z,rigBounds?.min.z,rigBounds?.max.z]].forEach(([id,value,low,high]) => {
+    const input = $(id); input.disabled = false;
+    const pad = Math.max((high-low)*0.15,0.02);
+    input.min = String(low-pad); input.max = String(high+pad); input.step = String(Math.max(span.length()*0.002,0.001)); input.value = String(value);
+  });
+  document.querySelectorAll('.joint-choice').forEach(button => button.classList.toggle('active',button.textContent === $('jointSelection').textContent));
+  document.querySelectorAll('.joint-marker').forEach(marker => marker.classList.toggle('active',marker.dataset.joint === name));
+}
+function updateSelectedJoint() {
+  if (!selectedRigJoint || !rigBounds) return;
+  const p = new THREE.Vector3(Number($('jointX').value),Number($('jointY').value),Number($('jointZ').value));
+  rigJointPositions.set(selectedRigJoint,p);
+  const bones = rigBonesByName.get(selectedRigJoint) || [];
+  bones.forEach(bone => {
+    bone.parent.updateWorldMatrix(true,false);
+    bone.position.copy(bone.parent.worldToLocal(p.clone()));
+  });
+  modelRoot.updateMatrixWorld(true);
+  skeletonHelpers.forEach(helper => helper.update());
+  renderRigEditor();
+}
 function renderMorphControls() {
   const host = $('morphControls');
   if (!host) return;
@@ -534,6 +639,69 @@ function renderMorphControls() {
   });
   $('resetMorphs').disabled = false;
 }
+function createProceduralFaceMorphs() {
+  if (!modelRoot) return;
+  const box = new THREE.Box3().setFromObject(modelRoot);
+  const size = box.getSize(new THREE.Vector3());
+  const headMinY = box.min.y + size.y * 0.76;
+  const headCenterY = box.min.y + size.y * 0.88;
+  const headWidth = size.x * 0.30;
+  const headHeight = size.y * 0.20;
+  const created = [];
+  modelRoot.updateMatrixWorld(true);
+  modelRoot.traverse(mesh => {
+    if (!mesh.isMesh || mesh.isSkinnedMesh || mesh.morphTargetDictionary || !mesh.geometry?.attributes?.position) return;
+    const geometry = mesh.geometry;
+    const positions = geometry.attributes.position;
+    const meshBox = new THREE.Box3().setFromObject(mesh);
+    if (meshBox.max.y < headMinY || meshBox.min.y > box.max.y) return;
+    const inverse = mesh.matrixWorld.clone().invert();
+    const base = positions.array;
+    const targets = [
+      {name:'חיוך (אוטומטי)',kind:'smile'},
+      {name:'מצמוץ (אוטומטי)',kind:'blink'},
+      {name:'פתיחת פה (אוטומטי)',kind:'mouth'},
+      {name:'הרמת גבות (אוטומטי)',kind:'brows'}
+    ];
+    const morphs = [];
+    targets.forEach(target => {
+      const values = new Float32Array(base.length);
+      const world = new THREE.Vector3();
+      for (let i=0;i<positions.count;i++) {
+        world.fromBufferAttribute(positions,i).applyMatrix4(mesh.matrixWorld);
+        const nx = (world.x - (box.min.x+box.max.x)/2) / Math.max(headWidth,0.001);
+        const ny = (world.y - headCenterY) / Math.max(headHeight,0.001);
+        const front = world.z > (box.min.z+box.max.z)/2;
+        let dx=0,dy=0,dz=0;
+        if (front && Math.abs(nx)<1.05 && world.y>headMinY) {
+          if (target.kind==='smile' && ny>-0.55 && ny<0.05 && Math.abs(nx)>0.12 && Math.abs(nx)<0.8) { dy=Math.abs(nx)*size.y*0.012; dz=size.z*0.006; }
+          if (target.kind==='blink' && ny>0.12 && ny<0.62 && Math.abs(nx)>0.12 && Math.abs(nx)<0.62) { dy=(ny>0.37?-1:1)*size.y*0.012; }
+          if (target.kind==='mouth' && ny>-0.72 && ny<-0.35 && Math.abs(nx)<0.30) { dy=(ny>-0.53?1:-1)*size.y*0.025; dz=size.z*0.012; }
+          if (target.kind==='brows' && ny>0.48 && ny<0.9 && Math.abs(nx)>0.12 && Math.abs(nx)<0.65) { dy=size.y*0.018; }
+        }
+        const localBase = new THREE.Vector3(base[i*3],base[i*3+1],base[i*3+2]);
+        const worldDelta = new THREE.Vector3(dx,dy,dz);
+        const localDelta = inverse.transformDirection(worldDelta).multiplyScalar(worldDelta.length());
+        values[i*3]=localBase.x+localDelta.x;
+        values[i*3+1]=localBase.y+localDelta.y;
+        values[i*3+2]=localBase.z+localDelta.z;
+      }
+      morphs.push({name:target.name,attribute:new THREE.Float32BufferAttribute(values,3)});
+    });
+    morphs.forEach(m => {
+      if (!geometry.morphAttributes.position) geometry.morphAttributes.position=[];
+      geometry.morphAttributes.position.push(m.attribute);
+    });
+    mesh.updateMorphTargets();
+    created.push(mesh);
+  });
+  if (!created.length) {
+    toast('לא נמצאה רשת פנים מתאימה בחלק העליון של הדמות. אפשר לנסות מודל שבו הראש הוא רשת נפרדת וצפופה.');
+    return;
+  }
+  renderMorphControls();
+  toast('נוצרו ערוצי הבעה ניסיוניים. התוצאה תלויה בכיוון הפנים וברמת הפירוט של הרשת.');
+}
 function resetMorphTargets() {
   morphControls.forEach(({targets,slider}) => {
     slider.value = '0';
@@ -579,6 +747,8 @@ $('skeletonToggle').addEventListener('click', toggleSkeleton);
 $('analyzeButton').addEventListener('click', () => { if (modelRoot) { updateStats(modelRoot); toast('בדיקת המודל הושלמה'); } });
 $('autoRigButton').addEventListener('click', autoRigModel);
 $('resetMorphs').addEventListener('click', resetMorphTargets);
+$('createFaceMorphs').addEventListener('click', createProceduralFaceMorphs);
+['jointX','jointY','jointZ'].forEach(id => $(id).addEventListener('input', updateSelectedJoint));
 $('playAnimation').addEventListener('click', () => {
   if (!activeAction) return;
   if (activeAction.paused) { activeAction.paused = false; $('playAnimation').textContent = 'Ⅱ'; }
