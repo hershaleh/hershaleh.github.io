@@ -248,3 +248,13 @@ textarea:focus{border-color:#8b82ed}
 .joint-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:180px;overflow:auto}
 .joint-choice{padding:6px 7px;border:1px solid #e8eaf2;background:#fff;color:#69748b;border-radius:7px;font:10px Heebo;text-align:right;cursor:pointer}
 .joint-choice.active{background:#eeedff;border-color:#c9c4ff;color:#5145c9}
+
+
+/* Keep the workspace viewport fixed while long tool panels scroll independently. */
+@media (min-width:651px) {
+  .app-shell { height:100vh; min-height:0; overflow:hidden; }
+  .workspace { height:calc(100vh - 68px); min-height:0; flex:1 1 auto; overflow:hidden; }
+  .sidebar { height:100%; min-height:0; max-height:100%; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; }
+  .stage-area { height:100%; min-height:0; overflow:hidden; }
+  .viewport { min-height:0; }
+}
