@@ -266,7 +266,7 @@ async function loadModel(file) {
 
   $('loadingState').hidden = false;
   $('loadingState').style.display = 'flex';
-  $('loadingState').innerHTML = '<span class="loader"></span><strong id="loadingMessage">קורא את קובץ GLB...</strong>';
+  $('loadingState').innerHTML = `<span class="loader"></span><strong id="loadingMessage">מתחיל לקרוא: ${file.name} · ${(file.size / 1024 / 1024).toFixed(1)} MB · 0%</strong>`;
   $('errorState').hidden = true;
   setStatus('קורא קובץ...');
   clearModel();
