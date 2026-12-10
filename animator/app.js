@@ -246,19 +246,6 @@ function updateTimeline() {
   const progress = (activeAction.time % duration) / duration;
   $('trackProgress').style.width = `${progress * 100}%`;
 }
-function readFileWithProgress(file, onProgress) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onprogress = (event) => {
-      if (event.lengthComputable) onProgress(event.loaded, event.total);
-    };
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(reader.error || new Error('לא ניתן לקרוא את הקובץ.'));
-    reader.onabort = () => reject(new Error('קריאת הקובץ בוטלה.'));
-    reader.readAsArrayBuffer(file);
-  });
-}
-
 async function loadModel(file) {
   if (!file) return;
   const isGlb = file.name.toLowerCase().endsWith('.glb');
@@ -272,14 +259,7 @@ async function loadModel(file) {
   clearModel();
 
   try {
-    const arrayBuffer = await readFileWithProgress(file, (loaded, total) => {
-      const percent = Math.round((loaded / total) * 100);
-      const loadedMb = (loaded / 1024 / 1024).toFixed(1);
-      const totalMb = (total / 1024 / 1024).toFixed(1);
-      const message = $('loadingMessage');
-      if (message) message.textContent = `קורא את קובץ GLB... ${percent}% (${loadedMb} מתוך ${totalMb} MB)`;
-      setStatus(`קורא קובץ... ${percent}%`);
-    });
+    const arrayBuffer = await file.arrayBuffer();
     if (!arrayBuffer || arrayBuffer.byteLength < 20) throw new Error('הקובץ ריק או קטן מדי ואינו GLB תקין.');
     const message = $('loadingMessage');
     if (message) message.textContent = 'מפענח גאומטריה וטקסטורות...';
