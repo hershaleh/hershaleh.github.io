@@ -203,30 +203,36 @@ function updateTimeline() {
 async function loadModel(file) {
   if (!file) return;
   const isGlb = file.name.toLowerCase().endsWith('.glb');
-  const isGltf = file.name.toLowerCase().endsWith('.gltf');
-  if (!isGlb && !isGltf) { toast('נא לבחור קובץ GLB או GLTF'); return; }
-  if (isGltf) {
-    toast('בשלב זה מומלץ לטעון GLB יחיד, הכולל את כל המשאבים.');
-  }
+  if (!isGlb) { toast('נא לבחור קובץ GLB יחיד'); return; }
+
   $('loadingState').hidden = false;
+  $('loadingState').innerHTML = '<span class="loader"></span><strong id="loadingMessage">קורא את קובץ GLB...</strong>';
   $('errorState').hidden = true;
-  setStatus('טוען מודל...');
+  setStatus('קורא קובץ...');
   clearModel();
-  const url = URL.createObjectURL(file);
+
   try {
-    const gltf = await loader.loadAsync(url);
+    const arrayBuffer = await file.arrayBuffer();
+    if (!arrayBuffer || arrayBuffer.byteLength < 20) throw new Error('הקובץ ריק או קטן מדי ואינו GLB תקין.');
+    const message = $('loadingMessage');
+    if (message) message.textContent = 'מפענח גאומטריה וטקסטורות...';
+    setStatus('מפענח מודל...');
+    const gltf = await loader.parseAsync(arrayBuffer, '');
     modelRoot = gltf.scene || gltf.scenes?.[0];
-    if (!modelRoot) throw new Error('לא נמצאה סצנה בקובץ.');
+    if (!modelRoot) throw new Error('לא נמצאה סצנה תלת־ממדית בקובץ.');
     scene.add(modelRoot);
+
     const box = new THREE.Box3().setFromObject(modelRoot);
+    if (box.isEmpty()) throw new Error('הקובץ נטען, אך לא נמצאה בו גאומטריה להצגה.');
     const center = box.getCenter(new THREE.Vector3());
     modelRoot.position.x -= center.x;
     modelRoot.position.z -= center.z;
     modelRoot.position.y -= box.min.y;
     fitCamera(modelRoot);
+
     activeAnimations = gltf.animations || [];
     mixer = activeAnimations.length ? new THREE.AnimationMixer(modelRoot) : null;
-    currentFileName = file.name.replace(/.(glb|gltf)$/i, '') || 'hershele-model';
+    currentFileName = file.name.replace(/\\.(glb)$/i, '') || 'hershele-model';
     $('modelName').textContent = file.name;
     $('modelMeta').textContent = `${(file.size / 1024 / 1024).toFixed(1)} MB · נטען`;
     $('modelCard').hidden = false;
@@ -235,6 +241,7 @@ async function loadModel(file) {
     $('viewportHint').hidden = false;
     $('stageTitle').textContent = file.name;
     $('exportButton').disabled = false;
+
     updateStats(modelRoot);
     $('analyzeButton').disabled = false;
     buildAnimationList(activeAnimations);
@@ -242,17 +249,17 @@ async function loadModel(file) {
     $('playAnimation').textContent = '▶';
     if (activeAnimations.length) playClip(0);
     else $('clipLabel').textContent = 'לא נמצאו קליפים';
+
     setStatus('המודל נטען בהצלחה');
     toast('המודל נטען בהצלחה');
   } catch (error) {
-    console.error(error);
+    console.error('Hershele Animator GLB load error:', error);
     $('errorState').hidden = false;
-    $('errorState').textContent = `לא הצלחנו לטעון את הקובץ: ${error.message || error}`;
+    $('errorState').textContent = `טעינת המודל נכשלה: ${error?.message || error}. נסה GLB אחר או בדוק את תקינות הקובץ.`;
     setStatus('טעינת המודל נכשלה');
     toast('טעינת המודל נכשלה');
   } finally {
     $('loadingState').hidden = true;
-    URL.revokeObjectURL(url);
   }
 }
 async function exportModel() {
