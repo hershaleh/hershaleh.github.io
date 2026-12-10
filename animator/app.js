@@ -15,6 +15,7 @@ let activeAction = null;
 let currentClip = null;
 let currentFileName = 'hershele-model';
 let skeletonHelpers = [];
+let morphControls = [];
 let toastTimer;
 
 function toast(message) {
@@ -163,6 +164,7 @@ function clearModel() {
   $('trackProgress').style.width = '0%';
   ['meshCount','vertexCount','materialCount','boneCount'].forEach((id) => $(id).textContent = '—');
   $('modelNotice').textContent = 'עדיין לא נטען מודל. אפשר להתחיל מקובץ GLB ללא שלד.';
+  renderMorphControls();
   $('stageTitle').textContent = 'סביבת תלת־ממד';
   setStatus('מוכן לטעינת דמות');
 }
@@ -297,6 +299,7 @@ async function loadModel(file) {
     $('exportButton').disabled = false;
 
     const stats = updateStats(modelRoot);
+    renderMorphControls();
     $('analyzeButton').disabled = false;
     $('autoRigButton').disabled = stats.bones > 0;
     buildAnimationList(activeAnimations);
@@ -475,6 +478,71 @@ function autoRigModel() {
   toast(`נוצר שלד בסיסי וחוברו ${converted} רשתות`);
 }
 
+function renderMorphControls() {
+  const host = $('morphControls');
+  if (!host) return;
+  morphControls = [];
+  host.innerHTML = '';
+  if (!modelRoot) {
+    host.innerHTML = '<div class="empty-list">טען דמות כדי לבדוק אם קיימות בה הבעות פנים.</div>';
+    $('resetMorphs').disabled = true;
+    return;
+  }
+  const found = new Map();
+  modelRoot.traverse((mesh) => {
+    if (!mesh.isMesh || !mesh.morphTargetDictionary || !mesh.morphTargetInfluences) return;
+    Object.entries(mesh.morphTargetDictionary).forEach(([name, index]) => {
+      if (!found.has(name)) found.set(name, []);
+      found.get(name).push({ mesh, index });
+    });
+  });
+  if (!found.size) {
+    host.innerHTML = '<div class="notice notice-warn">במודל הזה לא נמצאו ערוצי Morph Targets (הבעות מוכנות). לכן אי אפשר לשנות כרגע חיוך או עפעפיים באמצעות המחוונים. נצטרך להוסיף למודל מבנה פנים תומך או להשתמש בדמות עם הבעות מובנות.</div>';
+    $('resetMorphs').disabled = true;
+    return;
+  }
+  const friendly = (name) => ({
+    smile:'חיוך', happy:'שמחה', blink:'מצמוץ', blinkleft:'מצמוץ עין שמאל',
+    blinkright:'מצמוץ עין ימין', jawopen:'פתיחת פה', mouthopen:'פתיחת פה',
+    browdown:'הורדת גבות', browup:'הרמת גבות', frown:'הבעת רצינות'
+  }[name.toLowerCase().replace(/[ _.-]/g,'')] || name);
+  found.forEach((targets, name) => {
+    const row = document.createElement('label');
+    row.className = 'morph-row';
+    const heading = document.createElement('span');
+    heading.className = 'morph-heading';
+    const title = document.createElement('strong');
+    title.textContent = friendly(name);
+    const value = document.createElement('output');
+    value.textContent = '0%';
+    heading.append(title, value);
+    const slider = document.createElement('input');
+    slider.type = 'range';
+    slider.min = '0';
+    slider.max = '1';
+    slider.step = '0.01';
+    slider.value = '0';
+    slider.setAttribute('aria-label', friendly(name));
+    slider.addEventListener('input', () => {
+      const amount = Number(slider.value);
+      targets.forEach(({mesh,index}) => { mesh.morphTargetInfluences[index] = amount; });
+      value.textContent = Math.round(amount * 100) + '%';
+    });
+    row.append(heading, slider);
+    host.append(row);
+    morphControls.push({targets, slider});
+  });
+  $('resetMorphs').disabled = false;
+}
+function resetMorphTargets() {
+  morphControls.forEach(({targets,slider}) => {
+    slider.value = '0';
+    targets.forEach(({mesh,index}) => { mesh.morphTargetInfluences[index] = 0; });
+    slider.dispatchEvent(new Event('input'));
+  });
+  toast('הבעות הפנים אופסו');
+}
+
 function toggleSkeleton() {
   if (!modelRoot) return;
   const enabled = $('skeletonToggle').classList.toggle('selected');
@@ -510,6 +578,7 @@ $('axesToggle').addEventListener('click', () => { axes.visible = !axes.visible; 
 $('skeletonToggle').addEventListener('click', toggleSkeleton);
 $('analyzeButton').addEventListener('click', () => { if (modelRoot) { updateStats(modelRoot); toast('בדיקת המודל הושלמה'); } });
 $('autoRigButton').addEventListener('click', autoRigModel);
+$('resetMorphs').addEventListener('click', resetMorphTargets);
 $('playAnimation').addEventListener('click', () => {
   if (!activeAction) return;
   if (activeAction.paused) { activeAction.paused = false; $('playAnimation').textContent = 'Ⅱ'; }
