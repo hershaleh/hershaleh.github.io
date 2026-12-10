@@ -258,3 +258,8 @@ textarea:focus{border-color:#8b82ed}
   .stage-area { height:100%; min-height:0; overflow:hidden; }
   .viewport { min-height:0; }
 }
+
+/* Rig mode changes only the 3D presentation; the sidebar and page layout stay fixed. */
+.app-shell.rig-view #gridToggle,
+.app-shell.rig-view #axesToggle,
+.app-shell.rig-view .viewport-hint{display:none!important}
