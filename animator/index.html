@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f5f6fb">
   <meta name="description" content="Hershele Animator — סביבת עבודה תלת־ממדית לטעינה, בדיקה והנפשה של דמויות GLB">
   <title>Hershele Animator</title>
-  <link rel="stylesheet" href="./style.css?v=20261210-2">
+  <link rel="stylesheet" href="./style.css?v=20261210-3">
   <script type="importmap">
     {
       "imports": {
@@ -83,6 +83,10 @@
           </div>
           <button class="button button-primary button-wide" id="analyzeButton" type="button" disabled>בדיקת המודל</button>
           <button class="button button-wide" id="autoRigButton" type="button" disabled>יצירת שלד אוטומטי</button>
+          <div class="section-title sub"><h2>הבעות פנים</h2><span class="step">FACE</span></div>
+          <p class="feature-note">שליטה בחיוך, מצמוץ ותנועות פנים — כאשר המודל כולל נתוני הבעה מתאימים.</p>
+          <div class="morph-controls" id="morphControls"><div class="empty-list">טען דמות כדי לבדוק אם קיימות בה הבעות פנים.</div></div>
+          <button class="button button-quiet button-wide" id="resetMorphs" type="button" disabled>איפוס הבעות</button>
         </section>
 
         <section class="tool-panel" id="animationPanel">
@@ -142,6 +146,6 @@
     </main>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
-  <script type="module" src="./app.js?v=20261210-10"></script>
+  <script type="module" src="./app.js?v=20261210-11"></script>
 </body>
 </html>
