@@ -715,35 +715,48 @@ function updateSelectedJoint() {
 }
 function beginJointDrag(downEvent, marker, name) {
   if (!camera || !renderer || !rigBonesByName.has(name)) return;
-  const bone=(rigBonesByName.get(name)||[])[0];
-  const point=new THREE.Vector3(); bone.getWorldPosition(point);
-  const normal=new THREE.Vector3(); camera.getWorldDirection(normal);
-  const plane=new THREE.Plane().setFromNormalAndCoplanarPoint(normal,point);
-  const raycaster=new THREE.Raycaster();
-  const pointer=new THREE.Vector2();
-  let moved=false;
-  marker.setPointerCapture(downEvent.pointerId);
-  const move=(event)=>{
-    if(event.pointerId!==downEvent.pointerId) return;
-    const rect=renderer.domElement.getBoundingClientRect();
-    pointer.set(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
-    raycaster.setFromCamera(pointer,camera);
-    const next=new THREE.Vector3();
-    if(raycaster.ray.intersectPlane(plane,next)){
-      moved=true;
+  const bone = (rigBonesByName.get(name) || [])[0];
+  if (!bone?.parent) return;
+
+  const start = new THREE.Vector3();
+  bone.getWorldPosition(start);
+  const planeNormal = new THREE.Vector3();
+  camera.getWorldDirection(planeNormal);
+  const dragPlane = new THREE.Plane().setFromNormalAndCoplanarPoint(planeNormal, start);
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const pointerId = downEvent.pointerId;
+  let moved = false;
+
+  // Listen on window, not on the moving marker. The marker is repositioned every
+  // render frame, so pointer capture on that element can otherwise lose the drag.
+  const move = (event) => {
+    if (event.pointerId !== pointerId) return;
+    const rect = viewport.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    pointer.set(
+      ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      -((event.clientY - rect.top) / rect.height) * 2 + 1
+    );
+    raycaster.setFromCamera(pointer, camera);
+    const next = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(dragPlane, next)) {
+      moved = true;
       applyJointPosition(next);
     }
+    event.preventDefault();
   };
-  const finish=(event)=>{
-    if(event.pointerId!==downEvent.pointerId) return;
-    marker.removeEventListener('pointermove',move);
-    marker.removeEventListener('pointerup',finish);
-    marker.removeEventListener('pointercancel',finish);
-    if(moved) event.preventDefault();
+  const finish = (event) => {
+    if (event.pointerId !== pointerId) return;
+    window.removeEventListener('pointermove', move, true);
+    window.removeEventListener('pointerup', finish, true);
+    window.removeEventListener('pointercancel', finish, true);
+    if (moved) marker.dataset.dragged = 'true';
   };
-  marker.addEventListener('pointermove',move);
-  marker.addEventListener('pointerup',finish);
-  marker.addEventListener('pointercancel',finish);
+
+  window.addEventListener('pointermove', move, true);
+  window.addEventListener('pointerup', finish, true);
+  window.addEventListener('pointercancel', finish, true);
 }
 function renderMorphControls() {
   const host = $('morphControls');
