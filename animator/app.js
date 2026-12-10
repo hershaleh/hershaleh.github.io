@@ -253,18 +253,24 @@ async function loadModel(file) {
 
   $('loadingState').hidden = false;
   $('loadingState').style.display = 'flex';
-  $('loadingState').innerHTML = `<span class="loader"></span><strong id="loadingMessage">מתחיל לקרוא: ${file.name} · ${(file.size / 1024 / 1024).toFixed(1)} MB · 0%</strong>`;
+  $('loadingState').innerHTML = `<span class="loader"></span><strong id="loadingMessage">מתחיל לקרוא: ${file.name} · ${(file.size / 1024 / 1024).toFixed(1)} MB</strong>`;
   $('errorState').hidden = true;
   setStatus('קורא קובץ...');
 
   try {
     const arrayBuffer = await file.arrayBuffer();
     if (!arrayBuffer || arrayBuffer.byteLength < 20) throw new Error('הקובץ ריק או קטן מדי ואינו GLB תקין.');
+
     const message = $('loadingMessage');
-    if (message) message.textContent = 'מנקה מודל קודם...';
+    if (message) message.textContent = 'הקובץ נקרא. מנקה מודל קודם...';
+    setStatus('הקובץ נקרא; מכין את סביבת העבודה...');
     clearModel();
-    if (message) message.textContent = 'מפענח גאומטריה וטקסטורות...';
+
+    if (message) message.textContent = 'הקובץ נקרא. מפענח גאומטריה וטקסטורות...';
     setStatus('מפענח מודל...');
+
+    // Let the browser paint the updated status before the CPU-heavy GLB parse begins.
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const gltf = await loader.parseAsync(arrayBuffer, '');
     modelRoot = gltf.scene || gltf.scenes?.[0];
     if (!modelRoot) throw new Error('לא נמצאה סצנה תלת־ממדית בקובץ.');
@@ -290,9 +296,9 @@ async function loadModel(file) {
     $('stageTitle').textContent = file.name;
     $('exportButton').disabled = false;
 
-    updateStats(modelRoot);
+    const stats = updateStats(modelRoot);
     $('analyzeButton').disabled = false;
-    $('autoRigButton').disabled = collectStats(modelRoot).bones > 0;
+    $('autoRigButton').disabled = stats.bones > 0;
     buildAnimationList(activeAnimations);
     $('playAnimation').disabled = !activeAnimations.length;
     $('playAnimation').textContent = '▶';
