@@ -3,187 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f6f1">
-<meta name="description" content="הערשלה — מרחב אישי, פרויקטים ורעיונות.">
-<title>הערשלה — מרחב אישי</title>
+<meta name="theme-color" content="#000000">
+<title>הערשלה</title>
 <style>
-
-/* 3D Hershele character */
-.portrait-wrap{width:min(360px,78vw);height:390px;margin:20px auto 16px;border-radius:0}
-.portrait-wrap:before{inset:12px 18px;border-radius:48%;border-style:dashed}
-.portrait-wrap:after{top:35px;left:22px}
-.portrait-wrap model-viewer{width:100%;height:100%;background:transparent;--poster-color:transparent;outline:none}
-@media(max-width:560px){.portrait-wrap{width:min(300px,82vw);height:330px;margin:18px auto 16px}}
-@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
-:root{--paper:#f7f6f1;--ink:#20231f;--blue:#344ee8;--blue-dark:#2539bc;--coral:#ff684d;--yellow:#f5df65;--muted:#777a72;--line:#20231f20;--soft:#eeede6;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:90px}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:Heebo,Arial,sans-serif;line-height:1.55;overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.17;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E")}
-a{color:inherit;text-decoration:none}button{font:inherit}
-.wrap{width:min(1200px,calc(100% - 72px));margin:auto}
-header{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:relative;z-index:10}
-.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800;letter-spacing:-.04em}
-.brand-mark{width:28px;height:28px;background:var(--blue);color:white;border-radius:9px 9px 9px 2px;display:grid;place-items:center;font-size:17px;transform:rotate(-7deg)}
-.nav{display:flex;gap:30px}.nav a{font-size:14px;color:#656960;transition:color .2s}.nav a:hover{color:var(--blue)}
-.header-note{font:10px var(--mono);letter-spacing:.1em;color:#85877f}
-.hero{min-height:calc(100svh - 82px);display:grid;place-items:center;position:relative;padding:58px 0 90px;isolation:isolate}
-.hero-inner{width:100%;max-width:920px;text-align:center;position:relative}
-.hero-kicker{display:inline-flex;align-items:center;gap:9px;padding:7px 13px;border:1px solid var(--line);border-radius:100px;font-size:12px;color:#62665e;background:#ffffff9c}
-.hero-kicker i{width:7px;height:7px;background:var(--coral);border-radius:50%;display:block;box-shadow:0 0 0 4px #ff684d20}
-.portrait-wrap{width:258px;height:258px;margin:28px auto 24px;position:relative;display:grid;place-items:center}
-.portrait-wrap:before{content:"";position:absolute;inset:-13px;border:1px solid #344ee84c;border-radius:50%;animation:spin 32s linear infinite}
-.portrait-wrap:after{content:"";position:absolute;width:18px;height:18px;background:var(--coral);border:4px solid var(--paper);border-radius:50%;top:14px;left:26px;z-index:2}
-.portrait-orbit{position:absolute;inset:-25px;border:1px dashed #20231f2a;border-radius:50%;animation:spin 48s linear infinite reverse}
-.portrait-wrap img{width:226px;height:226px;object-fit:cover;border-radius:50%;border:7px solid white;box-shadow:0 12px 35px #24251c20;position:relative;z-index:1;animation:portraitFloat 7s ease-in-out infinite}
-.hero-title{font-size:clamp(42px,6.2vw,76px);line-height:1.12;letter-spacing:-.055em;font-weight:800;margin:0}
-.hero-title span{color:var(--blue);position:relative;display:inline-block}
-.hero-title span:after{content:"";position:absolute;height:9px;bottom:1px;right:0;left:0;background:var(--yellow);z-index:-1;transform:rotate(-1.5deg)}
-.hero-subtitle{font-size:17px;color:#686c63;font-weight:400;margin:15px auto 0;max-width:470px}
-.hero-links{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:28px}
-.profile-link{height:52px;padding:0 23px;display:inline-flex;align-items:center;gap:16px;border-radius:8px;border:1px solid var(--ink);font-size:14px;font-weight:700;transition:transform .25s,box-shadow .25s,background .25s}
-.profile-link:after{content:"↗";font:16px var(--mono);transition:transform .2s}
-.profile-link:hover{transform:translateY(-4px);box-shadow:0 8px 0 #20231f16}
-.profile-link.primary{background:var(--blue);border-color:var(--blue);color:white}
-.profile-link.primary:hover{background:var(--blue-dark)}
-.profile-link.secondary{background:transparent}
-.profile-link.secondary:hover{background:white}
-.hero-sticker{position:absolute;right:2%;top:29%;width:88px;height:88px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-size:12px;font-weight:800;line-height:1.2;transform:rotate(11deg);animation:sticker 6s ease-in-out infinite}
-.hero-side{position:absolute;left:2%;top:34%;font:10px var(--mono);color:#8c8e85;writing-mode:vertical-rl;letter-spacing:.14em}
-.hero-bottom{position:absolute;bottom:27px;right:0;left:0;display:flex;justify-content:space-between;align-items:center;color:#85877f;font:10px var(--mono);letter-spacing:.08em}
-.scroll-hint{display:flex;align-items:center;gap:10px}.scroll-hint:after{content:"";width:38px;height:1px;background:var(--blue);animation:hint 2s ease-in-out infinite}
-.section{padding:104px 0;border-top:1px solid var(--line);position:relative}
-.section-heading{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:38px}
-.section-number{font:11px var(--mono);color:var(--blue);letter-spacing:.12em;margin-bottom:11px}
-h2{font-size:clamp(36px,4.4vw,54px);line-height:1.1;letter-spacing:-.045em;margin:0;font-weight:800}
-.section-description{font-size:15px;color:#777a72;max-width:300px;margin:0 0 5px}
-.project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.project-card{height:285px;border:1px solid var(--line);border-radius:12px;background:#fffefa;position:relative;overflow:hidden;padding:20px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .35s,border-color .35s,box-shadow .35s}
-.project-card:nth-child(3n+2){background:#f0f0e9}
-.project-card:hover{transform:translateY(-7px) rotate(-.4deg);border-color:#344ee86b;box-shadow:0 16px 35px #20231f0d}
-.card-head,.card-foot{display:flex;justify-content:space-between;align-items:center}
-.card-index{font:11px var(--mono);color:#92948b;letter-spacing:.08em}
-.card-arrow{width:31px;height:31px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--blue);font-size:16px;transition:transform .3s,background .3s,color .3s}
-.project-card:hover .card-arrow{transform:rotate(45deg);background:var(--blue);color:white}
-.card-art{height:135px;display:grid;place-items:center;position:relative}
-.art-shape{width:88px;height:88px;border-radius:28px;background:var(--yellow);transform:rotate(-12deg);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-.project-card:nth-child(3n+2) .art-shape{background:#cbd2ff;border-radius:50%;transform:scale(.88)}
-.project-card:nth-child(3n) .art-shape{background:#ffc1b3;border-radius:8px 40px 8px 40px;transform:rotate(13deg)}
-.project-card:hover .art-shape{transform:rotate(22deg) scale(1.12)}
-.art-shape:after{content:"";display:block;width:26px;height:26px;background:#fffefa;border-radius:50%;position:relative;top:31px;right:31px}
-.project-card:nth-child(3n+2) .art-shape:after{background:var(--blue);top:30px;right:30px}
-.project-card:nth-child(3n) .art-shape:after{background:var(--coral);top:30px;right:30px}
-.card-title{font-size:15px;font-weight:700}
-.card-state{font-size:11px;color:#85877f}
-.pager{display:flex;justify-content:center;align-items:center;gap:17px;margin-top:26px}
-.pager button{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:transparent;cursor:pointer;color:var(--ink);transition:.2s}
-.pager button:hover:not(:disabled){background:var(--blue);border-color:var(--blue);color:white}
-.pager button:disabled{opacity:.25;cursor:default}
-.pager-count{font:11px var(--mono);color:#777a72;min-width:55px;text-align:center}
-.interlude{padding:85px 0 100px;background:var(--blue);color:white;position:relative;overflow:hidden}
-.interlude:before{content:"";position:absolute;width:440px;height:440px;border:1px solid #ffffff30;border-radius:50%;top:-235px;left:-100px;box-shadow:0 0 0 40px #ffffff08,0 0 0 80px #ffffff06}
-.interlude:after{content:"";position:absolute;width:230px;height:230px;border:1px dashed #ffffff55;border-radius:50%;bottom:-155px;right:12%;animation:spin 35s linear infinite}
-.interlude-inner{display:flex;justify-content:space-between;align-items:center;gap:30px;position:relative;z-index:1}
-.interlude-label{font:11px var(--mono);letter-spacing:.14em;color:#d8ddff;margin-bottom:12px}
-.interlude h2{font-size:clamp(30px,4vw,48px);max-width:600px}
-.interlude p{color:#d7dcff;font-size:15px;max-width:310px;margin:0}
-.interlude-mark{width:106px;height:106px;flex:0 0 106px;border:1px solid #ffffff70;border-radius:50%;display:grid;place-items:center;font-size:40px;transform:rotate(-12deg);animation:markFloat 5s ease-in-out infinite}
-.contact{padding:95px 0 105px;text-align:center}
-.contact .section-number{margin-bottom:12px}
-.contact h2{font-size:clamp(38px,5vw,60px)}
-.contact p{color:#777a72;font-size:15px;margin:13px 0 0}
-.contact-mark{width:55px;height:5px;background:var(--coral);border-radius:10px;margin:27px auto 0;transform:rotate(-3deg)}
-footer{border-top:1px solid var(--line);padding:22px 0;color:#85877f;font:11px var(--mono)}
-.footer-row{display:flex;justify-content:space-between;gap:20px}
-.footer-row a{color:var(--blue)}
-.reveal{opacity:0;transform:translateY(25px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--delay,0ms)}
-.reveal.in{opacity:1;transform:none}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes portraitFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@keyframes sticker{0%,100%{transform:rotate(11deg) translateY(0)}50%{transform:rotate(4deg) translateY(-8px)}}
-@keyframes hint{0%,100%{transform:scaleX(.5);transform-origin:right}50%{transform:scaleX(1);transform-origin:right}}
-@keyframes markFloat{0%,100%{transform:rotate(-12deg) translateY(0)}50%{transform:rotate(5deg) translateY(-8px)}}
-@media(max-width:800px){.wrap{width:calc(100% - 42px)}.hero-sticker{right:0;top:23%;width:72px;height:72px;font-size:10px}.hero-side{left:0}.section{padding:82px 0}.project-card{height:255px}.interlude-inner{align-items:flex-start;flex-direction:column}.interlude-mark{position:absolute;left:0;bottom:0;width:75px;height:75px;font-size:30px;opacity:.8}}
-@media(max-width:560px){header{height:70px}.nav{gap:14px}.nav a{font-size:12px}.header-note{display:none}.brand{font-size:15px}.hero{min-height:calc(100svh - 70px);padding:48px 0 90px}.hero-inner{padding:0 4px}.portrait-wrap{width:218px;height:218px;margin:25px auto 23px}.portrait-wrap img{width:190px;height:190px}.hero-title{font-size:clamp(39px,10.5vw,54px)}.hero-subtitle{font-size:15px;max-width:320px}.hero-sticker{width:62px;height:62px;right:-5px;top:21%;font-size:9px}.hero-side{display:none}.profile-link{height:49px;padding:0 16px;font-size:12px;gap:10px}.hero-bottom{font-size:9px}.section-heading{align-items:flex-start;flex-direction:column;gap:12px;margin-bottom:27px}.section-description{font-size:14px}.project-grid{grid-template-columns:1fr;gap:12px}.project-card{height:235px}.card-art{height:105px}.art-shape{width:76px;height:76px}.interlude{padding:70px 0 80px}.interlude p{font-size:14px}.interlude-mark{width:62px;height:62px;flex-basis:62px}.footer-row{flex-direction:column;gap:9px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
-
-/* Final sizing overrides for the full-body 3D character */
-.portrait-wrap{width:min(360px,78vw);height:390px;margin:20px auto 16px;border-radius:0}
-.portrait-wrap:before{inset:12px 18px;border-radius:48%;border-style:dashed}
-.portrait-wrap:after{top:35px;left:22px}
-.portrait-wrap model-viewer{display:block;width:100%;height:100%;background:transparent;--poster-color:transparent;outline:none}
-@media(max-width:560px){.portrait-wrap{width:min(300px,82vw);height:330px;margin:18px auto 16px}}
-/* Full-screen 3D character stage — no circular portrait frame */
-.hero{min-height:calc(100svh - 82px);padding:0;overflow:hidden}
-.hero-inner{width:100%;max-width:none;min-height:calc(100svh - 82px);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 20px 76px}
-.portrait-wrap{position:absolute;inset:0 auto 0 50%;transform:translateX(-50%);width:100vw;height:100%;margin:0;display:block;z-index:0}
-.portrait-wrap:before,.portrait-wrap:after,.portrait-orbit{display:none!important}
-.portrait-wrap model-viewer{display:block;width:100%;height:100%;background:transparent;--poster-color:transparent;outline:none}
-.hero-inner>:not(.portrait-wrap){position:relative;z-index:2;text-shadow:0 1px 12px #f7f6f1b8}
-.hero-kicker{background:#f7f6f1d9;backdrop-filter:blur(6px)}
-.hero-title{margin-top:12px}
-.hero-subtitle{background:#f7f6f1c9;padding:3px 12px;border-radius:8px}
-.hero-links{margin-top:18px}
-.hero-bottom{z-index:3}
-@media(max-width:560px){
- .hero{min-height:calc(100svh - 70px)}
- .hero-inner{min-height:calc(100svh - 70px);padding:0 12px 72px}
- .portrait-wrap{width:100vw;height:100%}
- .hero-title{font-size:clamp(36px,9vw,52px)}
-}
-
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
+model-viewer{display:block;width:100vw;height:100vh;height:100dvh;background:transparent;--poster-color:transparent;outline:none}
 </style>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js"></script>
 </head>
 <body>
-<div class="wrap">
-<header>
-<a class="brand" href="#home"><span class="brand-mark">ה</span><span>הערשלה.</span></a>
-<nav class="nav" aria-label="ניווט"><a href="#home">ראשי</a><a href="#projects">פרויקטים</a><a href="#space">עוד קצת</a><a href="#contact">קשר</a></nav>
-<span class="header-note">המרחב של הערשלה / 2026</span>
-</header>
-<main class="hero" id="home">
-<div class="hero-inner">
-<div class="hero-kicker reveal" style="--delay:40ms"><i></i> טוב שבאתם, יש כאן מקום</div>
-<div class="portrait-wrap reveal" style="--delay:120ms"><span class="portrait-orbit"></span><model-viewer src="./Hershele_Web.glb" alt="הדמות התלת־ממדית של הערשלה" camera-controls auto-rotate rotation-per-second="18deg" autoplay animation-name="walk-think-378989" animation-loop interaction-prompt="none" shadow-intensity="1" exposure="1"></model-viewer></div>
-<h1 class="hero-title reveal" style="--delay:220ms">נעים להכיר,<br><span>אני הערשלה.</span></h1>
-<p class="hero-subtitle reveal" style="--delay:310ms">אוסף של דברים שאני עושה, בונה, בודק ומגלה בדרך.</p>
-<div class="hero-links reveal" style="--delay:400ms">
-<a class="profile-link primary" href="https://github.com/hershaleh" target="_blank" rel="noopener noreferrer">לפרופיל GitHub</a>
-<a class="profile-link secondary" href="https://mitmachim.top/user/%D7%94%D7%A2%D7%A8%D7%A9%D7%9C%D7%94" target="_blank" rel="noopener noreferrer">לפרופיל במתמחים טופ</a>
-</div>
-</div>
-<div class="hero-sticker">רעיונות<br>בתנועה ✳</div>
-<div class="hero-side">PERSONAL SPACE · EST. 2026</div>
-<div class="hero-bottom"><span>היי, זה האתר שלי.</span><span class="scroll-hint">ממשיכים לגלות</span><span>01 / 04</span></div>
-</main>
-<section class="section" id="projects">
-<div class="section-heading reveal"><div><div class="section-number">01 / מהדברים שאני עושה</div><h2>פרויקטים נבחרים</h2></div><p class="section-description">כאן יופיעו הדברים שאני עובד עליהם. בינתיים השארתי להם מקום.</p></div>
-<div class="project-grid" id="projectGrid">
-<article class="project-card reveal"><div class="card-head"><span class="card-index">01 — PROJECT</span><span class="card-arrow">↗</span></div><div class="card-art"><div class="art-shape"></div></div><div class="card-foot"><span class="card-title">פרויקט חדש</span><span class="card-state">בקרוב</span></div></article>
-<article class="project-card reveal"><div class="card-head"><span class="card-index">02 — PROJECT</span><span class="card-arrow">↗</span></div><div class="card-art"><div class="art-shape"></div></div><div class="card-foot"><span class="card-title">פרויקט חדש</span><span class="card-state">בקרוב</span></div></article>
-<article class="project-card reveal"><div class="card-head"><span class="card-index">03 — PROJECT</span><span class="card-arrow">↗</span></div><div class="card-art"><div class="art-shape"></div></div><div class="card-foot"><span class="card-title">פרויקט חדש</span><span class="card-state">בקרוב</span></div></article>
-</div>
-<div class="pager reveal"><button id="prevProjects" type="button" aria-label="הקודמים" disabled>→</button><span class="pager-count" id="pageIndicator">01 / 02</span><button id="nextProjects" type="button" aria-label="הבאים">←</button></div>
-</section>
-<section class="interlude" id="space">
-<div class="wrap interlude-inner reveal"><div><div class="interlude-label">02 / פינה פתוחה</div><h2>לא הכול נכנס לרשימת פרויקטים.</h2></div><p>יש גם ניסיונות, מחשבות ורעיונות שעוד מחפשים את הצורה שלהם. אולי בהמשך ניתן להם מקום משלהם.</p><div class="interlude-mark">✳</div></div>
-</section>
-<section class="contact" id="contact">
-<div class="reveal"><div class="section-number">03 / נשארים בקשר</div><h2>עוד ניפגש כאן.</h2><p>פינת הקשר תתמלא בפרטים בהמשך.</p><div class="contact-mark"></div></div>
-</section>
-<footer><div class="footer-row"><span>© <span id="year"></span> הערשלה</span><span>נבנה בידיים, ומשתנה כל הזמן.</span><a href="#home">בחזרה למעלה ↑</a></div></footer>
-</div>
-<script>
-document.getElementById('year').textContent=new Date().getFullYear();
-const grid=document.getElementById('projectGrid'),prev=document.getElementById('prevProjects'),next=document.getElementById('nextProjects'),indicator=document.getElementById('pageIndicator');
-let page=0;const totalPages=2;const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const observer='IntersectionObserver'in window?new IntersectionObserver((entries,obs)=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -30px 0px'}):null;
-function observeNew(){document.querySelectorAll('.reveal:not([data-seen])').forEach(el=>{el.dataset.seen='1';if(reduce||!observer){el.classList.add('in')}else observer.observe(el)})}
-function render(){const start=page*3+1;grid.innerHTML=Array.from({length:3},(_,i)=>{const n=String(start+i).padStart(2,'0');return '<article class="project-card reveal"><div class="card-head"><span class="card-index">'+n+' — PROJECT</span><span class="card-arrow">↗</span></div><div class="card-art"><div class="art-shape"></div></div><div class="card-foot"><span class="card-title">פרויקט חדש</span><span class="card-state">בקרוב</span></div></article>'}).join('');indicator.textContent=String(page+1).padStart(2,'0')+' / '+String(totalPages).padStart(2,'0');prev.disabled=page===0;next.disabled=page===totalPages-1;observeNew()}
-prev.addEventListener('click',()=>{if(page>0){page--;render()}});
-next.addEventListener('click',()=>{if(page<totalPages-1){page++;render()}});
-observeNew();
-</script>
+<model-viewer
+ src="./Hershele_Web.glb"
+ alt="דמות תלת־ממדית"
+ camera-controls
+ auto-rotate
+ rotation-per-second="18deg"
+ autoplay
+ animation-name="walk-think-378989"
+ animation-loop
+ interaction-prompt="none"
+ shadow-intensity="1"
+ exposure="1">
+</model-viewer>
 </body>
 </html>
