@@ -106,6 +106,13 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#85877f;font:11px v
 @media(max-width:800px){.wrap{width:calc(100% - 42px)}.hero-sticker{right:0;top:23%;width:72px;height:72px;font-size:10px}.hero-side{left:0}.section{padding:82px 0}.project-card{height:255px}.interlude-inner{align-items:flex-start;flex-direction:column}.interlude-mark{position:absolute;left:0;bottom:0;width:75px;height:75px;font-size:30px;opacity:.8}}
 @media(max-width:560px){header{height:70px}.nav{gap:14px}.nav a{font-size:12px}.header-note{display:none}.brand{font-size:15px}.hero{min-height:calc(100svh - 70px);padding:48px 0 90px}.hero-inner{padding:0 4px}.portrait-wrap{width:218px;height:218px;margin:25px auto 23px}.portrait-wrap img{width:190px;height:190px}.hero-title{font-size:clamp(39px,10.5vw,54px)}.hero-subtitle{font-size:15px;max-width:320px}.hero-sticker{width:62px;height:62px;right:-5px;top:21%;font-size:9px}.hero-side{display:none}.profile-link{height:49px;padding:0 16px;font-size:12px;gap:10px}.hero-bottom{font-size:9px}.section-heading{align-items:flex-start;flex-direction:column;gap:12px;margin-bottom:27px}.section-description{font-size:14px}.project-grid{grid-template-columns:1fr;gap:12px}.project-card{height:235px}.card-art{height:105px}.art-shape{width:76px;height:76px}.interlude{padding:70px 0 80px}.interlude p{font-size:14px}.interlude-mark{width:62px;height:62px;flex-basis:62px}.footer-row{flex-direction:column;gap:9px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+
+/* Final sizing overrides for the full-body 3D character */
+.portrait-wrap{width:min(360px,78vw);height:390px;margin:20px auto 16px;border-radius:0}
+.portrait-wrap:before{inset:12px 18px;border-radius:48%;border-style:dashed}
+.portrait-wrap:after{top:35px;left:22px}
+.portrait-wrap model-viewer{display:block;width:100%;height:100%;background:transparent;--poster-color:transparent;outline:none}
+@media(max-width:560px){.portrait-wrap{width:min(300px,82vw);height:330px;margin:18px auto 16px}}
 </style>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js"></script>
 </head>
