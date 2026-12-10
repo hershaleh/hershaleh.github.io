@@ -4,39 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="robots" content="noindex">
 <title></title>
 <style>
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;background:#000}
 body{position:fixed;inset:0}
 model-viewer{
- display:block;
- position:fixed;
- inset:0;
- width:100vw;
- height:100vh;
- height:100dvh;
- margin:0;
- padding:0;
- border:0;
- background:#000;
- --poster-color:#000;
- outline:none;
+  display:block;
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  background:#000;
+  --poster-color:#000;
+  outline:none;
 }
 </style>
-<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js"></script>
+<script type="module">
+try {
+  await import('https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js');
+} catch (e) {
+  await import('https://unpkg.com/@google/model-viewer@4.1.0/dist/model-viewer.min.js');
+}
+</script>
 </head>
 <body>
 <model-viewer
- src="./Hershele_Web.glb"
- alt=""
- camera-controls
- auto-rotate
- rotation-per-second="18deg"
- interaction-prompt="none"
- shadow-intensity="1"
- exposure="1">
+  src="./Hershele_Web.glb"
+  alt=""
+  loading="eager"
+  reveal="auto"
+  camera-controls
+  interaction-prompt="none"
+  camera-target="auto auto auto"
+  shadow-intensity="1"
+  exposure="1">
 </model-viewer>
 </body>
 </html>
