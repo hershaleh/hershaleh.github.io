@@ -159,6 +159,7 @@ function clearModel() {
   $('playAnimation').disabled = true;
   $('exportButton').disabled = true;
   $('modelCard').hidden = true;
+  $('createFaceMorphs').disabled = true;
   $('analyzeButton').disabled = true;
   $('autoRigButton').disabled = true;
   $('emptyState').hidden = false;
@@ -305,7 +306,9 @@ async function loadModel(file) {
     $('exportButton').disabled = false;
 
     const stats = updateStats(modelRoot);
+    $('createFaceMorphs').disabled = false;
     renderMorphControls();
+    if (stats.bones) discoverExistingRig();
     $('analyzeButton').disabled = false;
     $('autoRigButton').disabled = stats.bones > 0;
     buildAnimationList(activeAnimations);
@@ -522,6 +525,26 @@ function autoRigModel() {
   toast(`נוצר שלד בסיסי וחוברו ${converted} רשתות`);
 }
 
+function discoverExistingRig() {
+  if (!modelRoot) return;
+  rigBounds = new THREE.Box3().setFromObject(modelRoot);
+  rigBonesByName = new Map();
+  rigJointPositions = new Map();
+  modelRoot.updateMatrixWorld(true);
+  modelRoot.traverse(obj => {
+    if (!obj.isSkinnedMesh || !obj.skeleton) return;
+    obj.skeleton.bones.forEach(bone => {
+      if (!rigBonesByName.has(bone.name)) {
+        rigBonesByName.set(bone.name, []);
+        const position = new THREE.Vector3();
+        bone.getWorldPosition(position);
+        rigJointPositions.set(bone.name, position);
+      }
+      rigBonesByName.get(bone.name).push(bone);
+    });
+  });
+  renderRigEditor();
+}
 function renderRigEditor() {
   const list = $('jointList');
   const svg = $('rigMap');
@@ -681,7 +704,8 @@ function createProceduralFaceMorphs() {
         }
         const localBase = new THREE.Vector3(base[i*3],base[i*3+1],base[i*3+2]);
         const worldDelta = new THREE.Vector3(dx,dy,dz);
-        const localDelta = inverse.transformDirection(worldDelta).multiplyScalar(worldDelta.length());
+        const linearInverse = inverse.clone(); linearInverse.setPosition(0,0,0);
+        const localDelta = worldDelta.applyMatrix4(linearInverse);
         values[i*3]=localBase.x+localDelta.x;
         values[i*3+1]=localBase.y+localDelta.y;
         values[i*3+2]=localBase.z+localDelta.z;
