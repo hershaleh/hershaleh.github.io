@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10131a">
+  <meta name="description" content="Hershele Animator — סביבת עבודה תלת־ממדית לטעינה, בדיקה והנפשה של דמויות GLB">
+  <title>Hershele Animator</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="../" aria-label="חזרה לאתר הראשי">
+        <span class="brand-mark">H</span>
+        <span><strong>HERSHELE</strong><small>ANIMATOR</small></span>
+      </a>
+      <div class="top-status"><span class="status-dot"></span><span id="statusText">מוכן לטעינת דמות</span></div>
+      <div class="top-actions">
+        <button class="button button-quiet" id="resetView" type="button">איפוס תצוגה</button>
+        <button class="button button-primary" id="exportButton" type="button" disabled>ייצוא GLB</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar">
+        <div class="sidebar-heading">
+          <span class="eyebrow">סביבת עבודה</span>
+          <h1>הדמות שלך, בתנועה.</h1>
+          <p>טען מודל תלת־ממדי והכן אותו להנפשה.</p>
+        </div>
+
+        <nav class="tool-nav" aria-label="כלי עבודה">
+          <button class="nav-item active" data-panel="modelPanel" type="button"><span class="nav-icon">◇</span> מודל</button>
+          <button class="nav-item" data-panel="rigPanel" type="button"><span class="nav-icon">⌘</span> שלד וחיבור</button>
+          <button class="nav-item" data-panel="animationPanel" type="button"><span class="nav-icon">▶</span> הנפשות</button>
+          <button class="nav-item" data-panel="aiPanel" type="button"><span class="nav-icon">✳</span> מעבדת AI <span class="soon">בקרוב</span></button>
+        </nav>
+
+        <section class="tool-panel active" id="modelPanel">
+          <div class="section-title"><h2>טעינת מודל</h2><span class="step">01</span></div>
+          <label class="upload-zone" id="uploadZone" for="modelFile">
+            <span class="upload-symbol">↑</span>
+            <strong>גרור לכאן קובץ GLB</strong>
+            <span>או לחץ לבחירת קובץ מהמחשב</span>
+            <small>GLB · עדיף קובץ GLB יחיד</small>
+          </label>
+          <input id="modelFile" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json" hidden>
+          <div class="model-card" id="modelCard" hidden>
+            <div class="model-card-icon">3D</div>
+            <div class="model-card-copy"><strong id="modelName">המודל שלך</strong><span id="modelMeta">נטען בהצלחה</span></div>
+            <button class="icon-button" id="removeModel" title="הסרת המודל" type="button">×</button>
+          </div>
+          <div class="section-title sub"><h2>בדיקת מודל</h2><span class="live-tag">LIVE</span></div>
+          <div class="stats-grid">
+            <div class="stat"><span>רשתות</span><strong id="meshCount">—</strong></div>
+            <div class="stat"><span>קודקודים</span><strong id="vertexCount">—</strong></div>
+            <div class="stat"><span>חומרים</span><strong id="materialCount">—</strong></div>
+            <div class="stat"><span>עצמות</span><strong id="boneCount">—</strong></div>
+          </div>
+          <div class="notice" id="modelNotice">עדיין לא נטען מודל. אפשר להתחיל מקובץ GLB ללא שלד.</div>
+        </section>
+
+        <section class="tool-panel" id="rigPanel">
+          <div class="section-title"><h2>שלד וחיבור</h2><span class="step">02</span></div>
+          <div class="feature-hero">
+            <span class="feature-icon">⌘</span>
+            <h3>הכנת הדמות לשלד</h3>
+            <p>נבדוק את מבנה המודל, את הכיוון ואת תנוחת הגוף לפני יצירת השלד.</p>
+          </div>
+          <div class="check-list">
+            <div><span class="check-state" id="checkMesh">○</span><span><strong>זיהוי רשת הדמות</strong><small>איתור חלקי הגוף והגאומטריה</small></span></div>
+            <div><span class="check-state" id="checkPose">○</span><span><strong>בדיקת תנוחת הגוף</strong><small>הערכת התאמה לתנוחת T או A</small></span></div>
+            <div><span class="check-state" id="checkSkeleton">○</span><span><strong>בדיקת שלד קיים</strong><small>זיהוי עצמות אם קיימות</small></span></div>
+          </div>
+          <button class="button button-primary button-wide" id="analyzeButton" type="button" disabled>בדיקת המודל</button>
+          <div class="notice notice-warn">יצירת שלד אוטומטית וחיבור Skinning הם המנוע הבא שנשלב. כרגע אפשר לטעון ולבדוק מודל, ולזהות שלד קיים — לא נציג שלד כאילו נוצר כשעדיין לא נוצר.</div>
+        </section>
+
+        <section class="tool-panel" id="animationPanel">
+          <div class="section-title"><h2>הנפשות</h2><span class="step">03</span></div>
+          <div class="feature-hero">
+            <span class="feature-icon">▶</span>
+            <h3>ספריית התנועות</h3>
+            <p>כאן נרכז תנועות מוכנות, נייבא קליפים ונחבר רצפים אישיים.</p>
+          </div>
+          <div class="animation-list" id="animationList"><div class="empty-list">טען מודל עם הנפשות כדי להציג כאן את הקליפים שלו.</div></div>
+          <div class="notice">ייבוא תנועות חיצוניות והתאמתן לשלד יתווספו בשלב הבא.</div>
+        </section>
+
+        <section class="tool-panel" id="aiPanel">
+          <div class="section-title"><h2>מעבדת AI</h2><span class="step">04</span></div>
+          <div class="feature-hero ai-hero">
+            <span class="feature-icon">✳</span>
+            <h3>תאר תנועה. קבל אנימציה.</h3>
+            <p>היעד: יצירת תנועה מתיאור טקסטואלי או מסרטון, בעזרת מודלים פתוחים.</p>
+          </div>
+          <label class="field-label" for="motionPrompt">איזו תנועה תרצה ליצור?</label>
+          <textarea id="motionPrompt" rows="4" placeholder="לדוגמה: הדמות מנופפת לשלום, מסתובבת ומצביעה קדימה..."></textarea>
+          <button class="button button-primary button-wide" type="button" disabled>יצירת תנועה — יתווסף בהמשך</button>
+          <div class="notice">נעדיף מנועים חינמיים וקוד פתוח. מודלי AI כבדים עשויים לדרוש מחשב חזק או שירות חיצוני.</div>
+        </section>
+
+        <div class="sidebar-footer"><span class="footer-dot"></span> עיבוד מקומי בדפדפן · ללא העלאת המודל לשרת</div>
+      </aside>
+
+      <section class="stage-area">
+        <div class="stage-toolbar">
+          <div><span class="eyebrow">תצוגה מקדימה</span><strong id="stageTitle">סביבת תלת־ממד</strong></div>
+          <div class="view-tools">
+            <button class="tool-chip selected" id="gridToggle" type="button">רשת</button>
+            <button class="tool-chip selected" id="axesToggle" type="button">צירים</button>
+            <button class="tool-chip" id="skeletonToggle" type="button" disabled>שלד</button>
+          </div>
+        </div>
+        <div class="viewport" id="viewport">
+          <div class="viewport-empty" id="emptyState">
+            <div class="empty-orbit"><span class="orbit-ring"></span><span class="orbit-cube">◇</span></div>
+            <h2>הדמות הבאה שלך מתחילה כאן</h2>
+            <p>טען קובץ GLB כדי לראות אותו בתלת־ממד.</p>
+            <button class="button button-primary" id="chooseModel" type="button">בחירת מודל</button>
+          </div>
+          <canvas id="sceneCanvas"></canvas>
+          <div class="viewport-hint" id="viewportHint" hidden>גרירה לסיבוב · גלגלת לשינוי מרחק · לחיצה ימנית להזזה</div>
+          <div class="viewport-loading" id="loadingState" hidden><span class="loader"></span><strong>טוען מודל...</strong></div>
+          <div class="viewport-error" id="errorState" hidden></div>
+          <div class="axis-label axis-x">X</div><div class="axis-label axis-y">Y</div><div class="axis-label axis-z">Z</div>
+        </div>
+        <div class="timeline">
+          <div class="timeline-head"><div><strong>נגן הנפשות</strong><span id="clipLabel">אין קליפ פעיל</span></div><div class="playback-controls"><button id="stopAnimation" type="button" title="עצירה">■</button><button id="playAnimation" type="button" title="ניגון" disabled>▶</button><label>מהירות <select id="playbackSpeed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div></div>
+          <div class="timeline-track"><span class="timeline-start">00:00</span><div class="track-line"><div class="track-progress" id="trackProgress"></div></div><span id="durationLabel">00:00</span></div>
+        </div>
+      </section>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
