@@ -295,3 +295,9 @@ textarea:focus{border-color:#8b82ed}
 .rig-reference-card strong{font-size:11px;color:#e6effb}
 .rig-reference-card small{font-size:9px;line-height:1.4;color:#98a9bd}
 .rig-subpage .feature-note{font-size:11px;line-height:1.6;color:#aab9ca}
+
+/* Joint placement: the selected landmark is moved directly in the 3D viewport. */
+.rig-reference-section[hidden]{display:none!important}
+.model-joint-marker{touch-action:none;cursor:grab}
+.model-joint-marker:active{cursor:grabbing}
+.joint-coordinates input{min-height:22px;cursor:ew-resize}
