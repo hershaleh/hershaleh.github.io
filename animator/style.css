@@ -263,3 +263,21 @@ textarea:focus{border-color:#8b82ed}
 .app-shell.rig-view #gridToggle,
 .app-shell.rig-view #axesToggle,
 .app-shell.rig-view .viewport-hint{display:none!important}
+
+/* AccuRIG-inspired landmark picking on the loaded character */
+.joint-markers{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.model-joint-marker{position:absolute;width:17px;height:17px;padding:0;border:2px solid #fff;border-radius:50%;background:#786de9;box-shadow:0 0 0 3px #786de955,0 2px 8px #20243b66;transform:translate(-50%,-50%);cursor:pointer;pointer-events:auto;transition:transform .12s,background .12s,width .12s,height .12s}
+.model-joint-marker:hover,.model-joint-marker.active{width:23px;height:23px;background:#f08b37;box-shadow:0 0 0 5px #f08b3744,0 2px 10px #20243b77}
+.model-joint-marker[hidden]{display:none}
+.rig-map-wrap{display:grid;justify-items:center;gap:5px}
+#rigMap{height:235px}
+.ref-part{fill:#e3e7f0;stroke:#aeb7c8;stroke-width:2.5;stroke-linejoin:round;transition:fill .15s,stroke .15s}
+.ref-center-line{fill:none;stroke:#c0c8d7;stroke-width:2;stroke-dasharray:4 4;pointer-events:none}
+.rig-map-wrap[data-focus="head"] .part-head,
+.rig-map-wrap[data-focus="torso"] .part-torso,
+.rig-map-wrap[data-focus="arm"] .part-arm,
+.rig-map-wrap[data-focus="hand"] .part-hand,
+.rig-map-wrap[data-focus="thigh"] .part-thigh,
+.rig-map-wrap[data-focus="knee"] .part-knee,
+.rig-map-wrap[data-focus="foot"] .part-foot{fill:#ffc27e;stroke:#e78a36;stroke-width:3.5}
+.reference-label{font-size:11px;color:#5148bb;text-align:center}
