@@ -206,6 +206,7 @@ async function loadModel(file) {
   if (!isGlb) { toast('נא לבחור קובץ GLB יחיד'); return; }
 
   $('loadingState').hidden = false;
+  $('loadingState').style.display = 'flex';
   $('loadingState').innerHTML = '<span class="loader"></span><strong id="loadingMessage">קורא את קובץ GLB...</strong>';
   $('errorState').hidden = true;
   setStatus('קורא קובץ...');
@@ -260,6 +261,7 @@ async function loadModel(file) {
     toast('טעינת המודל נכשלה');
   } finally {
     $('loadingState').hidden = true;
+    $('loadingState').style.display = 'none';
   }
 }
 async function exportModel() {
