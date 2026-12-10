@@ -448,11 +448,29 @@ function autoRigModel() {
   if (!converted) { toast('לא ניתן היה לחבר את הרשתות לשלד'); return; }
   modelRoot.updateMatrixWorld(true);
   $('skeletonToggle').disabled = false;
-  $('skeletonToggle').classList.remove('selected');
   skeletonHelpers.forEach(helper => scene.remove(helper));
   skeletonHelpers = [];
+  modelRoot.updateMatrixWorld(true);
+
+  // Display the generated rig immediately, with an always-visible overlay.
+  modelRoot.traverse((obj) => {
+    if (obj.isSkinnedMesh && obj.skeleton) {
+      const helper = new THREE.SkeletonHelper(obj);
+      helper.material.color.set(0xff8a24);
+      helper.material.depthTest = false;
+      helper.material.depthWrite = false;
+      helper.material.transparent = true;
+      helper.material.opacity = 1;
+      helper.material.linewidth = 3;
+      helper.renderOrder = 999;
+      scene.add(helper);
+      skeletonHelpers.push(helper);
+    }
+  });
+  $('skeletonToggle').classList.toggle('selected', skeletonHelpers.length > 0);
+
   updateStats(modelRoot);
-  $('modelNotice').textContent = 'נוצר שלד בסיסי ניסיוני בן 19 עצמות. החיבור מבוסס על מיקום הקודקודים, ולכן ייתכנו עיוותים במפרקים ובאזורים מורכבים.';
+  $('modelNotice').textContent = 'נוצר שלד בסיסי ניסיוני בן 19 עצמות והוא מוצג כעת בקווים כתומים. החיבור מבוסס על מיקום הקודקודים, ולכן ייתכנו עיוותים במפרקים ובאזורים מורכבים.';
   $('exportButton').disabled = false;
   toast(`נוצר שלד בסיסי וחוברו ${converted} רשתות`);
 }
