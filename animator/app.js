@@ -187,6 +187,7 @@ function clearModel() {
   $('createFaceMorphs').disabled = true;
   $('analyzeButton').disabled = true;
   $('autoRigButton').disabled = true;
+  $('autoRigButton').hidden = false;
   $('emptyState').hidden = false;
   viewport.classList.remove('has-model');
   $('viewportHint').hidden = true;
@@ -236,6 +237,8 @@ function updateStats(root) {
     ? `זוהו ${s.bones} עצמות ו-${s.skinned} רשתות מחוברות לשלד. אפשר להציג את השלד.`
     : 'המודל נטען ללא שלד. השלב הבא יהיה זיהוי מפרקים, יצירת שלד וחיבור אוטומטי לרשת.';
   $('skeletonToggle').disabled = !s.bones;
+  $('autoRigButton').hidden = !!(s.bones || s.skinned);
+  $('autoRigButton').disabled = !s.meshes || !!(s.bones || s.skinned);
   return s;
 }
 function buildAnimationList(clips) {
@@ -877,7 +880,6 @@ document.querySelectorAll('.nav-item').forEach((button) => button.addEventListen
   document.querySelectorAll('.tool-panel').forEach((p) => p.classList.toggle('active', p.id === button.dataset.panel));
   const rigView = button.dataset.panel === 'rigPanel';
   document.querySelector('.app-shell')?.classList.toggle('rig-view', rigView);
-  // Keep the entire page and sidebar geometry unchanged; adjust only the 3D view.
   $('gridToggle').hidden = rigView;
   $('axesToggle').hidden = rigView;
   $('viewportHint').hidden = rigView || !modelRoot;
@@ -886,6 +888,10 @@ document.querySelectorAll('.nav-item').forEach((button) => button.addEventListen
     if (modelRoot) fitCamera(modelRoot);
     if (renderer) renderer.render(scene, camera);
   });
+}));
+document.querySelectorAll('.rig-subnav-item').forEach(button => button.addEventListener('click', () => {
+  document.querySelectorAll('.rig-subnav-item').forEach(item => item.classList.toggle('active', item === button));
+  document.querySelectorAll('.rig-subpage').forEach(page => page.classList.toggle('active', page.id === button.dataset.rigPage));
 }));
 $('analyzeButton').disabled = true;
 $('autoRigButton').disabled = true;
