@@ -121,7 +121,28 @@ function render() {
   if (mixer) mixer.update(delta);
   if (controls) controls.update();
   if (renderer) renderer.render(scene, camera);
+  updateJointMarkers();
   updateTimeline();
+}
+function updateJointMarkers() {
+  const host = $('jointMarkers');
+  if (!host || !camera || !viewport) return;
+  const width = viewport.clientWidth, height = viewport.clientHeight;
+  host.querySelectorAll('.model-joint-marker').forEach(button => {
+    const name = button.dataset.joint;
+    const bones = rigBonesByName.get(name) || [];
+    if (!modelRoot || !bones.length || !button.isConnected) { button.hidden = true; return; }
+    modelRoot.updateMatrixWorld(true);
+    const point = new THREE.Vector3();
+    bones[0].getWorldPosition(point);
+    point.project(camera);
+    const visible = point.z > -1 && point.z < 1 && Math.abs(point.x) <= 1.08 && Math.abs(point.y) <= 1.08;
+    button.hidden = !visible;
+    if (visible) {
+      button.style.left = ((point.x * 0.5 + 0.5) * width) + 'px';
+      button.style.top = ((-point.y * 0.5 + 0.5) * height) + 'px';
+    }
+  });
 }
 function fitCamera(object) {
   const box = new THREE.Box3().setFromObject(object);
@@ -572,20 +593,42 @@ function discoverExistingRig() {
   });
   renderRigEditor();
 }
+function jointPart(name, point) {
+  const n = name.toLowerCase();
+  if (/head|neck|jaw|eye/.test(n)) return 'head';
+  if (/shoulder|clavicle|upperarm|arm|elbow/.test(n)) return 'arm';
+  if (/forearm|wrist|hand|finger|thumb|index|middle|ring|pinky/.test(n)) return 'hand';
+  if (/hip|pelvis|spine|chest|torso/.test(n)) return 'torso';
+  if (/upperleg|thigh/.test(n)) return 'thigh';
+  if (/lowerleg|calf|knee/.test(n)) return 'knee';
+  if (/foot|ankle|toe/.test(n)) return 'foot';
+  const y = rigBounds ? (point.y-rigBounds.min.y)/Math.max(rigBounds.max.y-rigBounds.min.y,0.001) : 0.5;
+  return y > 0.82 ? 'head' : y > 0.58 ? 'torso' : y > 0.36 ? 'thigh' : 'knee';
+}
+function jointLabel(name) {
+  const n = name.toLowerCase();
+  const side = /left|_l\b|\.l\b/.test(n) ? 'שמאל' : /right|_r\b|\.r\b/.test(n) ? 'ימין' : '';
+  let part = jointPart(name, rigJointPositions.get(name) || new THREE.Vector3());
+  const labels = {head:'ראש וצוואר',arm:'כתף וזרוע',hand:'אמה וכף יד',torso:'מרכז הגוף',thigh:'ירך',knee:'ברך ושוק',foot:'כף רגל'};
+  return (labels[part] || 'מפרק') + (side ? ' · ' + side : '');
+}
 function renderRigEditor() {
   const list = $('jointList');
   const svg = $('rigMap');
+  const markers = $('jointMarkers');
   if (!list || !svg) return;
   list.innerHTML = '';
   svg.querySelectorAll('.joint-marker').forEach(node => node.remove());
+  if (markers) markers.innerHTML = '';
   const names = [...rigJointPositions.keys()];
   if (!modelRoot || !names.length || !rigBounds) {
     list.innerHTML = '<div class="empty-list">לאחר יצירת שלד, נקודות המפרקים יופיעו כאן.</div>';
     $('jointX').disabled = $('jointY').disabled = $('jointZ').disabled = true;
     $('jointSelection').textContent = 'אין מפרק נבחר';
+    $('referenceLabel').textContent = 'בחר נקודה על הדמות כדי לראות את האזור המתאים';
+    $('rigMapWrap').dataset.focus = '';
     return;
   }
-  const min = rigBounds.min, max = rigBounds.max;
   names.forEach(name => {
     const point = rigJointPositions.get(name);
     const button = document.createElement('button');
@@ -594,10 +637,22 @@ function renderRigEditor() {
     button.textContent = name.replace(/([A-Z])/g,' $1').trim();
     button.addEventListener('click', () => selectRigJoint(name));
     list.append(button);
+    // Keep the 3D view uncluttered: show the main body landmarks, not every finger segment.
+    const isFineDetail = /thumb|index|middle|ring|pinky|toe[12]/i.test(name);
+    if (markers && !isFineDetail) {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'model-joint-marker' + (name === selectedRigJoint ? ' active' : '');
+      dot.dataset.joint = name;
+      dot.title = jointLabel(name);
+      dot.setAttribute('aria-label', 'בחירת ' + jointLabel(name));
+      dot.addEventListener('click', event => { event.stopPropagation(); selectRigJoint(name); });
+      markers.append(dot);
+    }
     const marker = document.createElementNS('http://www.w3.org/2000/svg','circle');
     marker.setAttribute('class','joint-marker' + (name === selectedRigJoint ? ' active' : ''));
-    marker.setAttribute('cx', String(90 + ((point.x-min.x)/Math.max(max.x-min.x,0.001))*100));
-    marker.setAttribute('cy', String(22 + (1-(point.y-min.y)/Math.max(max.y-min.y,0.001))*246));
+    marker.setAttribute('cx', String(90 + ((point.x-rigBounds.min.x)/Math.max(rigBounds.max.x-rigBounds.min.x,0.001))*100));
+    marker.setAttribute('cy', String(22 + (1-(point.y-rigBounds.min.y)/Math.max(rigBounds.max.y-rigBounds.min.y,0.001))*246));
     marker.setAttribute('r', name === selectedRigJoint ? '5.5' : '3.8');
     marker.setAttribute('data-joint',name);
     marker.addEventListener('click', () => selectRigJoint(name));
@@ -611,6 +666,9 @@ function selectRigJoint(name) {
   selectedRigJoint = name;
   const p = rigJointPositions.get(name);
   $('jointSelection').textContent = name.replace(/([A-Z])/g,' $1').trim();
+  const part = jointPart(name, p);
+  $('rigMapWrap').dataset.focus = part;
+  $('referenceLabel').textContent = jointLabel(name);
   const span = rigBounds ? rigBounds.getSize(new THREE.Vector3()) : new THREE.Vector3(1,1,1);
   [['jointX',p.x,rigBounds?.min.x,rigBounds?.max.x],['jointY',p.y,rigBounds?.min.y,rigBounds?.max.y],['jointZ',p.z,rigBounds?.min.z,rigBounds?.max.z]].forEach(([id,value,low,high]) => {
     const input = $(id); input.disabled = false;
@@ -619,6 +677,7 @@ function selectRigJoint(name) {
   });
   document.querySelectorAll('.joint-choice').forEach(button => button.classList.toggle('active',button.textContent === $('jointSelection').textContent));
   document.querySelectorAll('.joint-marker').forEach(marker => marker.classList.toggle('active',marker.dataset.joint === name));
+  document.querySelectorAll('.model-joint-marker').forEach(marker => marker.classList.toggle('active',marker.dataset.joint === name));
 }
 function updateSelectedJoint() {
   if (!selectedRigJoint || !rigBounds) return;
