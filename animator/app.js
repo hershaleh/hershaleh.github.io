@@ -596,8 +596,8 @@ function discoverExistingRig() {
 function jointPart(name, point) {
   const n = name.toLowerCase();
   if (/head|neck|jaw|eye/.test(n)) return 'head';
-  if (/shoulder|clavicle|upperarm|arm|elbow/.test(n)) return 'arm';
-  if (/forearm|wrist|hand|finger|thumb|index|middle|ring|pinky/.test(n)) return 'hand';
+  if (/shoulder|clavicle|upperarm|forearm|upperarm|arm|elbow/.test(n)) return 'arm';
+  if (/wrist|hand|finger|thumb|index|middle|ring|pinky/.test(n)) return 'hand';
   if (/hip|pelvis|spine|chest|torso/.test(n)) return 'torso';
   if (/upperleg|thigh/.test(n)) return 'thigh';
   if (/lowerleg|calf|knee/.test(n)) return 'knee';
