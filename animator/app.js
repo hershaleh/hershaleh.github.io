@@ -129,8 +129,12 @@ function fitCamera(object) {
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
   const maxDim = Math.max(size.x, size.y, size.z, 0.1);
-  const distance = maxDim * 2.35;
-  camera.position.set(center.x + distance * 0.75, center.y + distance * 0.45, center.z + distance);
+  const rigView = document.querySelector('.app-shell')?.classList.contains('rig-view');
+  // The mesh is never scaled: only the camera distance and viewing angle change.
+  const distance = maxDim * (rigView ? 1.9 : 2.35);
+  const angleX = rigView ? 0.58 : 0.75;
+  const angleY = rigView ? 0.34 : 0.45;
+  camera.position.set(center.x + distance * angleX, center.y + distance * angleY, center.z + distance);
   camera.near = Math.max(maxDim / 1000, 0.001);
   camera.far = maxDim * 100;
   camera.updateProjectionMatrix();
@@ -812,7 +816,17 @@ $('playbackSpeed').addEventListener('change', () => { if (activeAction) activeAc
 document.querySelectorAll('.nav-item').forEach((button) => button.addEventListener('click', () => {
   document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b === button));
   document.querySelectorAll('.tool-panel').forEach((p) => p.classList.toggle('active', p.id === button.dataset.panel));
-  requestAnimationFrame(() => { resize(); if (renderer) renderer.render(scene, camera); });
+  const rigView = button.dataset.panel === 'rigPanel';
+  document.querySelector('.app-shell')?.classList.toggle('rig-view', rigView);
+  // Keep the entire page and sidebar geometry unchanged; adjust only the 3D view.
+  $('gridToggle').hidden = rigView;
+  $('axesToggle').hidden = rigView;
+  $('viewportHint').hidden = rigView || !modelRoot;
+  requestAnimationFrame(() => {
+    resize();
+    if (modelRoot) fitCamera(modelRoot);
+    if (renderer) renderer.render(scene, camera);
+  });
 }));
 $('analyzeButton').disabled = true;
 $('autoRigButton').disabled = true;
