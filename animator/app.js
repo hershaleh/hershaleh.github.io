@@ -153,6 +153,7 @@ function clearModel() {
   $('exportButton').disabled = true;
   $('modelCard').hidden = true;
   $('analyzeButton').disabled = true;
+  $('autoRigButton').disabled = true;
   $('emptyState').hidden = false;
   viewport.classList.remove('has-model');
   $('viewportHint').hidden = true;
@@ -290,6 +291,7 @@ async function loadModel(file) {
 
     updateStats(modelRoot);
     $('analyzeButton').disabled = false;
+    $('autoRigButton').disabled = collectStats(modelRoot).bones > 0;
     buildAnimationList(activeAnimations);
     $('playAnimation').disabled = !activeAnimations.length;
     $('playAnimation').textContent = '▶';
@@ -336,6 +338,118 @@ async function exportModel() {
     $('exportButton').disabled = false;
   }
 }
+function autoRigModel() {
+  if (!modelRoot) return;
+  const stats = collectStats(modelRoot);
+  if (stats.bones || stats.skinned) {
+    toast('במודל כבר קיים שלד. לא נחליף אותו.');
+    return;
+  }
+  const worldBox = new THREE.Box3().setFromObject(modelRoot);
+  if (worldBox.isEmpty()) { toast('לא נמצאה גאומטריה מתאימה'); return; }
+  const size = worldBox.getSize(new THREE.Vector3());
+  if (size.y <= Math.max(size.x, size.z) * 1.08) {
+    toast('המודל אינו נראה זקוף מספיק לשלד אוטומטי');
+    return;
+  }
+  const x = worldBox.min.x, y = worldBox.min.y, z = worldBox.min.z;
+  const w = size.x, h = size.y, d = size.z;
+  const midX = x + w * 0.5, midZ = z + d * 0.5;
+  const P = (px, py, pz) => new THREE.Vector3(px, py, pz);
+  const joints = [
+    {name:'Hips',p:P(midX,y+h*.52,midZ),parent:-1},
+    {name:'Spine',p:P(midX,y+h*.62,midZ),parent:0},
+    {name:'Chest',p:P(midX,y+h*.72,midZ),parent:1},
+    {name:'Neck',p:P(midX,y+h*.84,midZ),parent:2},
+    {name:'Head',p:P(midX,y+h*.94,midZ),parent:3},
+    {name:'LeftShoulder',p:P(midX-w*.13,y+h*.76,midZ),parent:2},
+    {name:'LeftUpperArm',p:P(midX-w*.27,y+h*.74,midZ),parent:5},
+    {name:'LeftForeArm',p:P(midX-w*.40,y+h*.70,midZ),parent:6},
+    {name:'LeftHand',p:P(midX-w*.49,y+h*.68,midZ),parent:7},
+    {name:'RightShoulder',p:P(midX+w*.13,y+h*.76,midZ),parent:2},
+    {name:'RightUpperArm',p:P(midX+w*.27,y+h*.74,midZ),parent:9},
+    {name:'RightForeArm',p:P(midX+w*.40,y+h*.70,midZ),parent:10},
+    {name:'RightHand',p:P(midX+w*.49,y+h*.68,midZ),parent:11},
+    {name:'LeftUpperLeg',p:P(midX-w*.10,y+h*.39,midZ),parent:0},
+    {name:'LeftLowerLeg',p:P(midX-w*.10,y+h*.19,midZ),parent:13},
+    {name:'LeftFoot',p:P(midX-w*.10,y+h*.035,midZ+d*.09),parent:14},
+    {name:'RightUpperLeg',p:P(midX+w*.10,y+h*.39,midZ),parent:0},
+    {name:'RightLowerLeg',p:P(midX+w*.10,y+h*.19,midZ),parent:16},
+    {name:'RightFoot',p:P(midX+w*.10,y+h*.035,midZ+d*.09),parent:17}
+  ];
+  const meshes = [];
+  modelRoot.traverse(obj => { if (obj.isMesh && !obj.isSkinnedMesh && obj.geometry?.attributes?.position) meshes.push(obj); });
+  if (!meshes.length) { toast('לא נמצאו רשתות שאפשר לחבר לשלד'); return; }
+  let converted = 0;
+  for (const mesh of meshes) {
+    mesh.updateWorldMatrix(true, false);
+    const inverse = mesh.matrixWorld.clone().invert();
+    const geometry = mesh.geometry.clone();
+    const positions = geometry.attributes.position;
+    const skinIndices = new Uint16Array(positions.count * 4);
+    const skinWeights = new Float32Array(positions.count * 4);
+    const worldPoint = new THREE.Vector3();
+    const parent = mesh.parent;
+    if (!parent) continue;
+    const skinned = new THREE.SkinnedMesh(geometry, mesh.material);
+    skinned.name = mesh.name || 'RiggedMesh';
+    skinned.position.copy(mesh.position);
+    skinned.quaternion.copy(mesh.quaternion);
+    skinned.scale.copy(mesh.scale);
+    skinned.visible = mesh.visible;
+    skinned.castShadow = mesh.castShadow;
+    skinned.receiveShadow = mesh.receiveShadow;
+    skinned.frustumCulled = mesh.frustumCulled;
+    skinned.renderOrder = mesh.renderOrder;
+    const bones = joints.map(() => new THREE.Bone());
+    bones.forEach((bone, i) => {
+      bone.name = joints[i].name;
+      const local = joints[i].p.clone().applyMatrix4(inverse);
+      if (joints[i].parent < 0) {
+        skinned.add(bone);
+        bone.position.copy(local);
+      } else {
+        const parentLocal = joints[joints[i].parent].p.clone().applyMatrix4(inverse);
+        bone.position.copy(local.sub(parentLocal));
+        bones[joints[i].parent].add(bone);
+      }
+    });
+    const skeleton = new THREE.Skeleton(bones);
+    skinned.bind(skeleton);
+    for (let v = 0; v < positions.count; v++) {
+      worldPoint.fromBufferAttribute(positions, v).applyMatrix4(mesh.matrixWorld);
+      const nearest = joints.map((joint,index) => ({
+        index, distance: worldPoint.distanceToSquared(joint.p)
+      })).sort((a,b) => a.distance-b.distance).slice(0,4);
+      let total = 0;
+      nearest.forEach((item,k) => {
+        const weight = 1 / Math.max(item.distance,h*h*0.000025);
+        skinIndices[v*4+k] = item.index;
+        skinWeights[v*4+k] = weight;
+        total += weight;
+      });
+      for (let k=0;k<4;k++) skinWeights[v*4+k] /= total;
+    }
+    geometry.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(skinIndices,4));
+    geometry.setAttribute('skinWeight',new THREE.Float32BufferAttribute(skinWeights,4));
+    skinned.normalizeSkinWeights();
+    parent.add(skinned);
+    for (const child of [...mesh.children]) skinned.add(child);
+    parent.remove(mesh);
+    converted++;
+  }
+  if (!converted) { toast('לא ניתן היה לחבר את הרשתות לשלד'); return; }
+  modelRoot.updateMatrixWorld(true);
+  $('skeletonToggle').disabled = false;
+  $('skeletonToggle').classList.remove('selected');
+  skeletonHelpers.forEach(helper => scene.remove(helper));
+  skeletonHelpers = [];
+  updateStats(modelRoot);
+  $('modelNotice').textContent = 'נוצר שלד בסיסי ניסיוני בן 19 עצמות. החיבור מבוסס על מיקום הקודקודים, ולכן ייתכנו עיוותים במפרקים ובאזורים מורכבים.';
+  $('exportButton').disabled = false;
+  toast(`נוצר שלד בסיסי וחוברו ${converted} רשתות`);
+}
+
 function toggleSkeleton() {
   if (!modelRoot) return;
   const enabled = $('skeletonToggle').classList.toggle('selected');
@@ -370,6 +484,7 @@ $('gridToggle').addEventListener('click', () => { grid.visible = !grid.visible; 
 $('axesToggle').addEventListener('click', () => { axes.visible = !axes.visible; $('axesToggle').classList.toggle('selected', axes.visible); });
 $('skeletonToggle').addEventListener('click', toggleSkeleton);
 $('analyzeButton').addEventListener('click', () => { if (modelRoot) { updateStats(modelRoot); toast('בדיקת המודל הושלמה'); } });
+$('autoRigButton').addEventListener('click', autoRigModel);
 $('playAnimation').addEventListener('click', () => {
   if (!activeAction) return;
   if (activeAction.paused) { activeAction.paused = false; $('playAnimation').textContent = 'Ⅱ'; }
@@ -388,5 +503,6 @@ document.querySelectorAll('.nav-item').forEach((button) => button.addEventListen
   document.querySelectorAll('.tool-panel').forEach((p) => p.classList.toggle('active', p.id === button.dataset.panel));
 }));
 $('analyzeButton').disabled = true;
+$('autoRigButton').disabled = true;
 
 initScene();
