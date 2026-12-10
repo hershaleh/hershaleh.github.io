@@ -92,13 +92,20 @@
           <div class="section-title sub"><h2>עריכה ידנית של השלד</h2><span class="step">RIG EDITOR</span></div>
           <p class="feature-note">בחר נקודה ברשימה או ישירות בתרשים הדמות. המחוונים מזיזים את המפרק שנבחר.</p>
           <div class="rig-editor">
-            <div class="rig-map-wrap">
+            <div class="rig-map-wrap" id="rigMapWrap">
               <div class="rig-map-title">מפת מפרקים · מבט קדמי</div>
-              <svg id="rigMap" viewBox="0 0 280 290" role="img" aria-label="תרשים דמות לבחירת מפרקים">
-                <path class="rig-silhouette" d="M140 18 C119 18 108 35 108 55 C108 72 119 84 126 88 L124 103 C104 107 87 111 78 125 L54 168 L69 177 L91 145 L101 190 L95 252 L119 255 L140 205 L161 255 L185 252 L179 190 L189 145 L211 177 L226 168 L202 125 C193 111 176 107 156 103 L154 88 C161 84 172 72 172 55 C172 35 161 18 140 18 Z"/>
-                <path class="rig-center-line" d="M140 88 L140 202 M140 202 L119 254 M140 202 L161 254 M92 145 L54 168 M188 145 L226 168"/>
+              <svg id="rigMap" viewBox="0 0 280 290" role="img" aria-label="דמות לדוגמה עם סימון האזור הנבחר">
+                <g class="ref-part part-head"><ellipse cx="140" cy="43" rx="30" ry="35"/></g>
+                <g class="ref-part part-torso"><path d="M125 78 L155 78 L164 96 L190 105 L181 168 L166 194 L114 194 L99 168 L90 105 L116 96 Z"/><path d="M116 190 L164 190 L158 211 L122 211 Z"/></g>
+                <g class="ref-part part-arm"><path d="M103 105 L81 116 L53 167 L68 176 L98 139 L116 122 Z M177 105 L199 116 L227 167 L212 176 L182 139 L164 122 Z"/></g>
+                <g class="ref-part part-hand"><path d="M53 167 L42 187 L57 198 L70 177 Z M227 167 L238 187 L223 198 L210 177 Z"/></g>
+                <g class="ref-part part-thigh"><path d="M114 194 L140 202 L128 251 L101 251 L104 218 Z M166 194 L140 202 L152 251 L179 251 L176 218 Z"/></g>
+                <g class="ref-part part-knee"><path d="M101 251 L128 251 L125 270 L98 270 Z M152 251 L179 251 L182 270 L155 270 Z"/></g>
+                <g class="ref-part part-foot"><path d="M98 270 L125 270 L130 282 L91 282 Z M155 270 L182 270 L189 282 L150 282 Z"/></g>
+                <path class="ref-center-line" d="M140 78 L140 202 M140 202 L114 270 M140 202 L166 270"/>
               </svg>
-              <div class="rig-map-legend">לחץ על נקודה כדי לבחור מפרק</div>
+              <div class="rig-map-legend">דמות לדוגמה · האזור הנבחר מודגש</div>
+              <strong class="reference-label" id="referenceLabel">בחר נקודה על הדמות כדי לראות את האזור המתאים</strong>
             </div>
             <div class="joint-edit">
               <strong id="jointSelection">אין מפרק נבחר</strong>
@@ -156,6 +163,7 @@
             <button class="button button-primary" id="chooseModel" type="button">בחירת מודל</button>
           </div>
           <canvas id="sceneCanvas"></canvas>
+          <div id="jointMarkers" class="joint-markers" aria-label="נקודות מפרקים על הדמות"></div>
           <div class="viewport-hint" id="viewportHint" hidden>גרירה לסיבוב · גלגלת לשינוי מרחק · לחיצה ימנית להזזה</div>
           <div class="viewport-loading" id="loadingState" hidden style="display:none"><span class="loader"></span><strong>טוען מודל...</strong></div>
           <div class="viewport-error" id="errorState" hidden></div>
