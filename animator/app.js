@@ -812,6 +812,7 @@ $('playbackSpeed').addEventListener('change', () => { if (activeAction) activeAc
 document.querySelectorAll('.nav-item').forEach((button) => button.addEventListener('click', () => {
   document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b === button));
   document.querySelectorAll('.tool-panel').forEach((p) => p.classList.toggle('active', p.id === button.dataset.panel));
+  requestAnimationFrame(() => { resize(); if (renderer) renderer.render(scene, camera); });
 }));
 $('analyzeButton').disabled = true;
 $('autoRigButton').disabled = true;
