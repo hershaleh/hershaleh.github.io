@@ -5,3 +5,81 @@
 
 /* Explicitly keep overlays hidden until JavaScript starts a real load. */
 .viewport-loading[hidden],.viewport-error[hidden]{display:none!important}
+
+
+/* Refined spacious interface */
+:root{
+  --bg:#0d121a;
+  --panel:#151d28;
+  --panel2:#1c2735;
+  --line:#2b3a4c;
+  --accent:#91c2ff;
+}
+.topbar{
+  height:74px;
+  padding-inline:30px;
+  background:linear-gradient(110deg,#121b27,#151d29);
+}
+.brand-mark{
+  width:40px;height:40px;border-radius:13px;
+  box-shadow:0 5px 18px #6099d833;
+}
+.brand strong{font-size:13px}
+.brand small{font-size:10px}
+.workspace{
+  grid-template-columns:310px minmax(0,1fr);
+  min-height:calc(100vh - 74px);
+}
+.sidebar{
+  min-height:calc(100vh - 74px);
+  padding:27px 21px 18px;
+  background:linear-gradient(180deg,#17212d,#141c27);
+}
+.sidebar-heading{padding-bottom:22px}
+.sidebar-heading h1{font-size:24px}
+.sidebar-heading p{font-size:13px}
+.nav-item{font-size:13px;padding:10px 11px;border-radius:10px}
+.stage-area{
+  padding:22px 25px 19px;
+  background:radial-gradient(ellipse at 55% 25%,#192434 0%,#101722 68%);
+}
+.stage-toolbar{height:54px}
+.stage-toolbar strong{font-size:14px}
+.eyebrow{font-size:11px}
+.tool-chip{font-size:11px;padding:7px 12px;border-radius:8px}
+.viewport{
+  min-height:470px;
+  border-radius:17px;
+  border-color:#34465b;
+  background:radial-gradient(ellipse at 50% 42%,#2b3d53 0%,#1b2939 46%,#121b27 100%);
+  box-shadow:0 16px 50px #0003,inset 0 1px #ffffff08;
+}
+.viewport-empty h2{font-size:20px}
+.viewport-empty p{font-size:12px}
+.empty-orbit{transform:scale(1.12);margin-bottom:23px}
+.viewport-hint{font-size:10px;padding:7px 11px;border-radius:8px}
+.timeline{
+  margin-top:15px;
+  border-radius:13px;
+  background:linear-gradient(145deg,#1a2532,#151e29);
+  padding:15px 17px;
+}
+.timeline-head strong{font-size:12px}
+.playback-controls button{width:29px;height:28px;border-radius:8px}
+.stat{padding:11px 12px;border-radius:10px}
+.stat span{font-size:11px}
+.stat strong{font-size:19px}
+.upload-zone{min-height:154px;border-radius:14px}
+.button{font-size:13px;border-radius:10px}
+@media(max-width:850px){
+  .workspace{grid-template-columns:285px minmax(0,1fr)}
+  .stage-area{padding:16px}
+  .viewport{min-height:420px}
+}
+@media(max-width:650px){
+  .topbar{height:60px;padding:0 14px}
+  .workspace{min-height:calc(100vh - 60px)}
+  .stage-area{padding:11px}
+  .viewport{min-height:430px;border-radius:13px}
+  .sidebar{padding:20px 16px}
+}
