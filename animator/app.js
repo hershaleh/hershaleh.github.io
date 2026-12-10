@@ -401,6 +401,7 @@ function autoRigModel() {
     skinned.receiveShadow = mesh.receiveShadow;
     skinned.frustumCulled = mesh.frustumCulled;
     skinned.renderOrder = mesh.renderOrder;
+    parent.add(skinned);
     const bones = joints.map(() => new THREE.Bone());
     bones.forEach((bone, i) => {
       bone.name = joints[i].name;
@@ -433,7 +434,6 @@ function autoRigModel() {
     geometry.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(skinIndices,4));
     geometry.setAttribute('skinWeight',new THREE.Float32BufferAttribute(skinWeights,4));
     skinned.normalizeSkinWeights();
-    parent.add(skinned);
     for (const child of [...mesh.children]) skinned.add(child);
     parent.remove(mesh);
     converted++;
