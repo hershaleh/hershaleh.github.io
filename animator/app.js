@@ -629,6 +629,7 @@ function renderRigEditor() {
     $('jointX').disabled = $('jointY').disabled = $('jointZ').disabled = true;
     $('jointSelection').textContent = 'אין מפרק נבחר';
     $('referenceLabel').textContent = 'בחר נקודה על הדמות כדי לראות את האזור המתאים';
+    $('rigReferenceSection').hidden = true;
     $('rigMapWrap').dataset.focus = '';
     return;
   }
@@ -650,6 +651,12 @@ function renderRigEditor() {
       dot.title = jointLabel(name);
       dot.setAttribute('aria-label', 'בחירת ' + jointLabel(name));
       dot.addEventListener('click', event => { event.stopPropagation(); selectRigJoint(name); });
+      dot.addEventListener('pointerdown', event => {
+        if (event.button !== 0) return;
+        event.preventDefault(); event.stopPropagation();
+        selectRigJoint(name);
+        beginJointDrag(event, dot, name);
+      });
       markers.append(dot);
     }
     const marker = document.createElementNS('http://www.w3.org/2000/svg','circle');
@@ -672,6 +679,8 @@ function selectRigJoint(name) {
   const part = jointPart(name, p);
   $('rigMapWrap').dataset.focus = part;
   $('referenceLabel').textContent = jointLabel(name);
+  $('rigReferenceSection').hidden = false;
+  $('jointGuideText').textContent = 'המפרק ' + jointLabel(name) + ' מסומן כעת בכתום על הדמות. גרור את הנקודה בתצוגה התלת־ממדית כדי להזיז אותה.';
   const span = rigBounds ? rigBounds.getSize(new THREE.Vector3()) : new THREE.Vector3(1,1,1);
   [['jointX',p.x,rigBounds?.min.x,rigBounds?.max.x],['jointY',p.y,rigBounds?.min.y,rigBounds?.max.y],['jointZ',p.z,rigBounds?.min.z,rigBounds?.max.z]].forEach(([id,value,low,high]) => {
     const input = $(id); input.disabled = false;
@@ -682,10 +691,9 @@ function selectRigJoint(name) {
   document.querySelectorAll('.joint-marker').forEach(marker => marker.classList.toggle('active',marker.dataset.joint === name));
   document.querySelectorAll('.model-joint-marker').forEach(marker => marker.classList.toggle('active',marker.dataset.joint === name));
 }
-function updateSelectedJoint() {
-  if (!selectedRigJoint || !rigBounds) return;
-  const p = new THREE.Vector3(Number($('jointX').value),Number($('jointY').value),Number($('jointZ').value));
-  rigJointPositions.set(selectedRigJoint,p);
+function applyJointPosition(p) {
+  if (!selectedRigJoint || !rigBounds || !modelRoot) return;
+  rigJointPositions.set(selectedRigJoint,p.clone());
   const bones = rigBonesByName.get(selectedRigJoint) || [];
   bones.forEach(bone => {
     bone.parent.updateWorldMatrix(true,false);
@@ -693,7 +701,49 @@ function updateSelectedJoint() {
   });
   modelRoot.updateMatrixWorld(true);
   skeletonHelpers.forEach(helper => helper.update());
-  renderRigEditor();
+  [['jointX',p.x],['jointY',p.y],['jointZ',p.z]].forEach(([id,value]) => { $(id).value=String(value); });
+  const marker = document.querySelector('.joint-marker[data-joint="'+CSS.escape(selectedRigJoint)+'"]');
+  if (marker) {
+    marker.setAttribute('cx',String(90+((p.x-rigBounds.min.x)/Math.max(rigBounds.max.x-rigBounds.min.x,0.001))*100));
+    marker.setAttribute('cy',String(22+(1-(p.y-rigBounds.min.y)/Math.max(rigBounds.max.y-rigBounds.min.y,0.001))*246));
+  }
+  updateJointMarkers();
+}
+function updateSelectedJoint() {
+  if (!selectedRigJoint || !rigBounds) return;
+  applyJointPosition(new THREE.Vector3(Number($('jointX').value),Number($('jointY').value),Number($('jointZ').value)));
+}
+function beginJointDrag(downEvent, marker, name) {
+  if (!camera || !renderer || !rigBonesByName.has(name)) return;
+  const bone=(rigBonesByName.get(name)||[])[0];
+  const point=new THREE.Vector3(); bone.getWorldPosition(point);
+  const normal=new THREE.Vector3(); camera.getWorldDirection(normal);
+  const plane=new THREE.Plane().setFromNormalAndCoplanarPoint(normal,point);
+  const raycaster=new THREE.Raycaster();
+  const pointer=new THREE.Vector2();
+  let moved=false;
+  marker.setPointerCapture(downEvent.pointerId);
+  const move=(event)=>{
+    if(event.pointerId!==downEvent.pointerId) return;
+    const rect=renderer.domElement.getBoundingClientRect();
+    pointer.set(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
+    raycaster.setFromCamera(pointer,camera);
+    const next=new THREE.Vector3();
+    if(raycaster.ray.intersectPlane(plane,next)){
+      moved=true;
+      applyJointPosition(next);
+    }
+  };
+  const finish=(event)=>{
+    if(event.pointerId!==downEvent.pointerId) return;
+    marker.removeEventListener('pointermove',move);
+    marker.removeEventListener('pointerup',finish);
+    marker.removeEventListener('pointercancel',finish);
+    if(moved) event.preventDefault();
+  };
+  marker.addEventListener('pointermove',move);
+  marker.addEventListener('pointerup',finish);
+  marker.addEventListener('pointercancel',finish);
 }
 function renderMorphControls() {
   const host = $('morphControls');
