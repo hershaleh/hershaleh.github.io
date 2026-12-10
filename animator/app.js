@@ -464,19 +464,42 @@ function autoRigModel() {
     });
     const skeleton = new THREE.Skeleton(bones);
     skinned.bind(skeleton);
+    // Bind each vertex to the closest bone segment, not to four unrelated
+    // nearby joints. Inverse-distance weighting across the whole skeleton
+    // causes severe stretching and collapsing on ordinary character meshes.
+    const segmentStart = new THREE.Vector3();
+    const segmentEnd = new THREE.Vector3();
+    const segment = new THREE.Vector3();
+    const closest = new THREE.Vector3();
     for (let v = 0; v < positions.count; v++) {
       worldPoint.fromBufferAttribute(positions, v).applyMatrix4(mesh.matrixWorld);
-      const nearest = joints.map((joint,index) => ({
-        index, distance: worldPoint.distanceToSquared(joint.p)
-      })).sort((a,b) => a.distance-b.distance).slice(0,4);
-      let total = 0;
-      nearest.forEach((item,k) => {
-        const weight = 1 / Math.max(item.distance,h*h*0.000025);
-        skinIndices[v*4+k] = item.index;
-        skinWeights[v*4+k] = weight;
-        total += weight;
-      });
-      for (let k=0;k<4;k++) skinWeights[v*4+k] /= total;
+      let bestDistance = Infinity;
+      let bestParent = 0;
+      let bestChild = 0;
+      let bestT = 0;
+      for (let child = 1; child < joints.length; child++) {
+        const parentIndex = joints[child].parent;
+        if (parentIndex < 0) continue;
+        segmentStart.copy(joints[parentIndex].p);
+        segmentEnd.copy(joints[child].p);
+        segment.subVectors(segmentEnd, segmentStart);
+        const lengthSq = segment.lengthSq();
+        const t = lengthSq > 1e-12
+          ? THREE.MathUtils.clamp(worldPoint.clone().sub(segmentStart).dot(segment) / lengthSq, 0, 1)
+          : 0;
+        closest.copy(segment).multiplyScalar(t).add(segmentStart);
+        const distance = worldPoint.distanceToSquared(closest);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          bestParent = parentIndex;
+          bestChild = child;
+          bestT = t;
+        }
+      }
+      skinIndices[v*4] = bestParent;
+      skinIndices[v*4+1] = bestChild;
+      skinWeights[v*4] = 1 - bestT;
+      skinWeights[v*4+1] = bestT;
     }
     geometry.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(skinIndices,4));
     geometry.setAttribute('skinWeight',new THREE.Float32BufferAttribute(skinWeights,4));
