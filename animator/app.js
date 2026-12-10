@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('sceneCanvas');
@@ -37,16 +36,55 @@ function initScene() {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
-  controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = false;
-  controls.dampingFactor = 1;
-  controls.autoRotate = false;
-  // Explicitly clear any remaining control delta as soon as a drag ends.
-  controls.addEventListener('end', () => {
-    controls.enableDamping = false;
-    controls.update();
+  // Direct camera controls: no inertia, damping, or post-release motion.
+  const target = new THREE.Vector3(0, 1, 0);
+  const spherical = new THREE.Spherical();
+  let dragPointer = null;
+  let lastX = 0, lastY = 0;
+  const syncSpherical = () => spherical.setFromVector3(camera.position.clone().sub(target));
+  const applyCamera = () => {
+    camera.position.copy(new THREE.Vector3().setFromSpherical(spherical).add(target));
+    camera.lookAt(target);
+  };
+  controls = {
+    target,
+    update() { camera.lookAt(target); }
+  };
+  syncSpherical();
+  renderer.domElement.style.touchAction = 'none';
+  renderer.domElement.addEventListener('contextmenu', (event) => event.preventDefault());
+  renderer.domElement.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    dragPointer = event.pointerId;
+    lastX = event.clientX;
+    lastY = event.clientY;
+    syncSpherical();
+    renderer.domElement.setPointerCapture(event.pointerId);
   });
-  controls.target.set(0, 1, 0);
+  renderer.domElement.addEventListener('pointermove', (event) => {
+    if (dragPointer !== event.pointerId) return;
+    const dx = event.clientX - lastX;
+    const dy = event.clientY - lastY;
+    lastX = event.clientX;
+    lastY = event.clientY;
+    spherical.theta -= dx * 0.006;
+    spherical.phi = THREE.MathUtils.clamp(spherical.phi - dy * 0.006, 0.05, Math.PI - 0.05);
+    applyCamera();
+  });
+  const endDrag = (event) => {
+    if (dragPointer !== event.pointerId) return;
+    dragPointer = null;
+  };
+  renderer.domElement.addEventListener('pointerup', endDrag);
+  renderer.domElement.addEventListener('pointercancel', endDrag);
+  renderer.domElement.addEventListener('lostpointercapture', endDrag);
+  renderer.domElement.addEventListener('wheel', (event) => {
+    event.preventDefault();
+    syncSpherical();
+    spherical.radius = THREE.MathUtils.clamp(spherical.radius * (1 + event.deltaY * 0.001), 0.2, 5000);
+    applyCamera();
+  }, { passive: false });
+  camera.lookAt(target);
   scene.add(new THREE.HemisphereLight(0xdceaff, 0x344052, 2.0));
   const key = new THREE.DirectionalLight(0xffffff, 2.5);
   key.position.set(4, 7, 5);
