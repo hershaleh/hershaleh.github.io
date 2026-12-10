@@ -7,6 +7,13 @@
 <meta name="description" content="הערשלה — מרחב אישי, פרויקטים ורעיונות.">
 <title>הערשלה — מרחב אישי</title>
 <style>
+
+/* 3D Hershele character */
+.portrait-wrap{width:min(360px,78vw);height:390px;margin:20px auto 16px;border-radius:0}
+.portrait-wrap:before{inset:12px 18px;border-radius:48%;border-style:dashed}
+.portrait-wrap:after{top:35px;left:22px}
+.portrait-wrap model-viewer{width:100%;height:100%;background:transparent;--poster-color:transparent;outline:none}
+@media(max-width:560px){.portrait-wrap{width:min(300px,82vw);height:330px;margin:18px auto 16px}}
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
 :root{--paper:#f7f6f1;--ink:#20231f;--blue:#344ee8;--blue-dark:#2539bc;--coral:#ff684d;--yellow:#f5df65;--muted:#777a72;--line:#20231f20;--soft:#eeede6;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 *{box-sizing:border-box}
@@ -100,6 +107,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#85877f;font:11px v
 @media(max-width:560px){header{height:70px}.nav{gap:14px}.nav a{font-size:12px}.header-note{display:none}.brand{font-size:15px}.hero{min-height:calc(100svh - 70px);padding:48px 0 90px}.hero-inner{padding:0 4px}.portrait-wrap{width:218px;height:218px;margin:25px auto 23px}.portrait-wrap img{width:190px;height:190px}.hero-title{font-size:clamp(39px,10.5vw,54px)}.hero-subtitle{font-size:15px;max-width:320px}.hero-sticker{width:62px;height:62px;right:-5px;top:21%;font-size:9px}.hero-side{display:none}.profile-link{height:49px;padding:0 16px;font-size:12px;gap:10px}.hero-bottom{font-size:9px}.section-heading{align-items:flex-start;flex-direction:column;gap:12px;margin-bottom:27px}.section-description{font-size:14px}.project-grid{grid-template-columns:1fr;gap:12px}.project-card{height:235px}.card-art{height:105px}.art-shape{width:76px;height:76px}.interlude{padding:70px 0 80px}.interlude p{font-size:14px}.interlude-mark{width:62px;height:62px;flex-basis:62px}.footer-row{flex-direction:column;gap:9px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
 </style>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -111,7 +119,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:#85877f;font:11px v
 <main class="hero" id="home">
 <div class="hero-inner">
 <div class="hero-kicker reveal" style="--delay:40ms"><i></i> טוב שבאתם, יש כאן מקום</div>
-<div class="portrait-wrap reveal" style="--delay:120ms"><span class="portrait-orbit"></span><img src="https://avatars.githubusercontent.com/u/81586704?v=4" alt="תמונת הפרופיל של הערשלה" fetchpriority="high"></div>
+<div class="portrait-wrap reveal" style="--delay:120ms"><span class="portrait-orbit"></span><model-viewer src="./Hershele_Web.glb" alt="הדמות התלת־ממדית של הערשלה" camera-controls auto-rotate rotation-per-second="18deg" autoplay animation-name="walk-think-378989" animation-loop interaction-prompt="none" shadow-intensity="1" exposure="1"></model-viewer></div>
 <h1 class="hero-title reveal" style="--delay:220ms">נעים להכיר,<br><span>אני הערשלה.</span></h1>
 <p class="hero-subtitle reveal" style="--delay:310ms">אוסף של דברים שאני עושה, בונה, בודק ומגלה בדרך.</p>
 <div class="hero-links reveal" style="--delay:400ms">
