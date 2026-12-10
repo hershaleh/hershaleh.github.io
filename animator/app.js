@@ -673,7 +673,7 @@ function createProceduralFaceMorphs() {
   const created = [];
   modelRoot.updateMatrixWorld(true);
   modelRoot.traverse(mesh => {
-    if (!mesh.isMesh || mesh.isSkinnedMesh || mesh.morphTargetDictionary || !mesh.geometry?.attributes?.position) return;
+    if (!mesh.isMesh || mesh.morphTargetDictionary || !mesh.geometry?.attributes?.position) return;
     const geometry = mesh.geometry;
     const positions = geometry.attributes.position;
     const meshBox = new THREE.Box3().setFromObject(mesh);
