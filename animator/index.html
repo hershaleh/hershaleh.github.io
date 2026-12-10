@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f5f6fb">
   <meta name="description" content="Hershele Animator — סביבת עבודה תלת־ממדית לטעינה, בדיקה והנפשה של דמויות GLB">
   <title>Hershele Animator</title>
-  <link rel="stylesheet" href="./style.css?v=20261210-8">
+  <link rel="stylesheet" href="./style.css?v=20261210-9">
   <script type="importmap">
     {
       "imports": {
@@ -89,56 +89,12 @@
             </div>
             <button class="button button-primary button-wide" id="analyzeButton" type="button" disabled>בדיקת המודל</button>
             <button class="button button-primary button-wide" id="autoRigButton" type="button" disabled>יצירת שלד אוטומטי</button>
-            <div class="rig-reference-section">
-              <div class="section-title sub"><h2>מדריך מיקום מפרקים</h2><span class="step">3D GUIDE</span></div>
-              <p class="feature-note">הנקודה הכתומה מסמנת את מרכז המפרק או אזור החיבור. השתמש בדוגמאות כדי למקם את הנקודות על הדמות שלך.</p>
-              <div class="rig-reference-grid">
-                <article class="rig-reference-card">
-                  <svg viewBox="0 0 120 94" role="img" aria-label="מפרק כתף תלת ממדי עם נקודת סימון">
-                    <defs><linearGradient id="boneA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#edf4ff"/><stop offset=".5" stop-color="#91a8c8"/><stop offset="1" stop-color="#526b8d"/></linearGradient><radialGradient id="jointA"><stop stop-color="#fff1d7"/><stop offset=".45" stop-color="#f7a64b"/><stop offset="1" stop-color="#a94e19"/></radialGradient></defs>
-                    <path d="M8 24 Q25 7 42 21 L60 43 Q68 51 60 60 Q52 68 43 59 L23 42 Q12 35 8 24Z" fill="url(#boneA)" stroke="#526b8d" stroke-width="1.5"/><path d="M60 43 Q77 24 95 17 Q108 13 113 24 Q117 37 104 44 L72 64 Q61 68 55 58Z" fill="url(#boneA)" stroke="#526b8d" stroke-width="1.5"/><ellipse cx="59" cy="51" rx="16" ry="14" fill="#b9cbe3" stroke="#607b9e" stroke-width="2"/><circle cx="60" cy="51" r="6" fill="url(#jointA)" stroke="#fff" stroke-width="1.5"/><path d="M60 51 L80 9 L109 9" fill="none" stroke="#f3a34d" stroke-width="1.5"/><circle cx="60" cy="51" r="10" fill="none" stroke="#f3a34d" stroke-dasharray="2 2"/>
-                  </svg>
-                  <strong>כתף</strong><small>מרכז חיבור הזרוע לגוף</small>
-                </article>
-                <article class="rig-reference-card">
-                  <svg viewBox="0 0 120 94" role="img" aria-label="מרפק תלת ממדי עם נקודת סימון">
-                    <defs><linearGradient id="boneB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eef5ff"/><stop offset=".55" stop-color="#9aafcb"/><stop offset="1" stop-color="#526b8d"/></linearGradient><radialGradient id="jointB"><stop stop-color="#fff1d7"/><stop offset=".45" stop-color="#f7a64b"/><stop offset="1" stop-color="#a94e19"/></radialGradient></defs>
-                    <path d="M14 12 Q25 5 33 15 L55 43 Q62 52 52 61 L43 68 Q35 72 28 62 L8 30 Q3 19 14 12Z" fill="url(#boneB)" stroke="#526b8d" stroke-width="1.5"/><path d="M54 48 Q65 39 74 49 L109 72 Q117 80 108 88 Q100 94 91 87 L57 67 Q45 59 54 48Z" fill="url(#boneB)" stroke="#526b8d" stroke-width="1.5"/><ellipse cx="53" cy="55" rx="15" ry="17" fill="#b9cbe3" stroke="#607b9e" stroke-width="2"/><circle cx="53" cy="55" r="6" fill="url(#jointB)" stroke="#fff" stroke-width="1.5"/><path d="M53 55 L76 12 L111 12" fill="none" stroke="#f3a34d" stroke-width="1.5"/><circle cx="53" cy="55" r="10" fill="none" stroke="#f3a34d" stroke-dasharray="2 2"/>
-                  </svg>
-                  <strong>מרפק</strong><small>נקודת הכיפוף בין הזרוע לאמה</small>
-                </article>
-                <article class="rig-reference-card">
-                  <svg viewBox="0 0 120 94" role="img" aria-label="שורש כף יד תלת ממדי עם נקודת סימון">
-                    <defs><linearGradient id="boneC" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eef5ff"/><stop offset=".55" stop-color="#9aafcb"/><stop offset="1" stop-color="#526b8d"/></linearGradient></defs>
-                    <path d="M7 26 Q17 17 27 25 L59 45 L54 63 L18 49 Q5 42 7 26Z" fill="url(#boneC)" stroke="#526b8d" stroke-width="1.5"/><path d="M53 46 Q70 36 82 47 L111 56 Q118 60 113 69 L80 67 L58 64Z" fill="url(#boneC)" stroke="#526b8d" stroke-width="1.5"/><path d="M77 46 L89 17 M83 49 L103 25 M86 56 L113 40" stroke="#91a8c8" stroke-width="6" stroke-linecap="round"/><circle cx="59" cy="55" r="6" fill="#f7a64b" stroke="#fff" stroke-width="1.5"/><path d="M59 55 L70 9 L111 9" fill="none" stroke="#f3a34d" stroke-width="1.5"/>
-                  </svg>
-                  <strong>שורש כף היד</strong><small>במעבר שבין האמה לכף היד</small>
-                </article>
-                <article class="rig-reference-card">
-                  <svg viewBox="0 0 120 94" role="img" aria-label="מפרק ירך תלת ממדי עם נקודת סימון">
-                    <defs><linearGradient id="boneD" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eef5ff"/><stop offset=".55" stop-color="#9aafcb"/><stop offset="1" stop-color="#526b8d"/></linearGradient></defs>
-                    <path d="M13 13 Q34 3 51 18 L62 42 L49 56 L27 43 Q9 31 13 13Z" fill="url(#boneD)" stroke="#526b8d" stroke-width="1.5"/><path d="M58 47 Q73 36 82 49 L91 77 Q94 88 82 92 Q69 95 65 82 L51 61Z" fill="url(#boneD)" stroke="#526b8d" stroke-width="1.5"/><ellipse cx="56" cy="50" rx="16" ry="14" fill="#b9cbe3" stroke="#607b9e" stroke-width="2"/><circle cx="56" cy="50" r="6" fill="#f7a64b" stroke="#fff" stroke-width="1.5"/><path d="M56 50 L76 10 L111 10" fill="none" stroke="#f3a34d" stroke-width="1.5"/>
-                  </svg>
-                  <strong>ירך</strong><small>מרכז חיבור הרגל לאגן</small>
-                </article>
-                <article class="rig-reference-card">
-                  <svg viewBox="0 0 120 94" role="img" aria-label="ברך תלת ממדית עם נקודת סימון">
-                    <defs><linearGradient id="boneE" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eef5ff"/><stop offset=".55" stop-color="#9aafcb"/><stop offset="1" stop-color="#526b8d"/></linearGradient></defs>
-                    <path d="M29 5 Q43 0 48 14 L58 41 Q60 49 49 54 L37 59 Q27 59 24 48 L18 18 Q17 8 29 5Z" fill="url(#boneE)" stroke="#526b8d" stroke-width="1.5"/><path d="M47 56 Q59 46 68 57 L88 79 Q95 88 84 93 Q74 98 67 88 L45 68Z" fill="url(#boneE)" stroke="#526b8d" stroke-width="1.5"/><ellipse cx="49" cy="54" rx="15" ry="14" fill="#b9cbe3" stroke="#607b9e" stroke-width="2"/><circle cx="49" cy="54" r="6" fill="#f7a64b" stroke="#fff" stroke-width="1.5"/><path d="M49 54 L70 11 L111 11" fill="none" stroke="#f3a34d" stroke-width="1.5"/>
-                  </svg>
-                  <strong>ברך</strong><small>בין הירך לשוק</small>
-                </article>
-                <article class="rig-reference-card">
-                  <svg viewBox="0 0 120 94" role="img" aria-label="קרסול תלת ממדי עם נקודת סימון">
-                    <defs><linearGradient id="boneF" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eef5ff"/><stop offset=".55" stop-color="#9aafcb"/><stop offset="1" stop-color="#526b8d"/></linearGradient></defs>
-                    <path d="M38 5 Q52 2 55 15 L60 53 L44 61 L32 18 Q28 8 38 5Z" fill="url(#boneF)" stroke="#526b8d" stroke-width="1.5"/><path d="M48 53 Q60 44 70 54 L83 70 L111 74 Q119 77 115 87 L77 88 Q66 89 59 79 L42 64Z" fill="url(#boneF)" stroke="#526b8d" stroke-width="1.5"/><circle cx="54" cy="58" r="6" fill="#f7a64b" stroke="#fff" stroke-width="1.5"/><path d="M54 58 L76 12 L111 12" fill="none" stroke="#f3a34d" stroke-width="1.5"/>
-                  </svg>
-                  <strong>קרסול</strong><small>מעל החיבור לכף הרגל</small>
-                </article>
-              </div>
+            <div class="rig-reference-section" id="rigReferenceSection" hidden>
+              <div class="section-title sub"><h2>מיקום המפרק הנבחר</h2><span class="step">3D VIEW</span></div>
+              <p class="feature-note" id="jointGuideText">המפרק הנבחר מסומן בנקודה כתומה על הדמות בתצוגה התלת־ממדית. אפשר לגרור את הנקודה ישירות למיקום הרצוי.</p>
             </div>
             <div class="section-title sub"><h2>עריכה ידנית</h2><span class="step">RIG EDITOR</span></div>
-            <p class="feature-note">בחר נקודה על הדמות או ברשימה. המחוונים מאפשרים לכוונן את מיקומה.</p>
+            <p class="feature-note">בחר נקודה על הדמות או ברשימה. גרור אותה ישירות בתצוגה התלת־ממדית, או כוונן את מיקומה באמצעות המחוונים.</p>
             <div class="rig-editor">
               <div class="rig-map-wrap" id="rigMapWrap">
                 <div class="rig-map-title">מפת מפרקים · מבט קדמי</div>
@@ -238,6 +194,6 @@
     </main>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </div>
-  <script type="module" src="./app.js?v=20261210-16"></script>
+  <script type="module" src="./app.js?v=20261210-17"></script>
 </body>
 </html>
