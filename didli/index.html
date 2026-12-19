@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="קיצור קישורים פשוט ומהיר באמצעות דידלי.">
+  <title>דידלי קטן — קיצור קישורים</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172235;
+      --muted: #66758b;
+      --line: #e3e9f1;
+      --blue: #315ee8;
+      --blue-dark: #2449c4;
+      --mint: #eaf8f3;
+      --surface: #ffffff;
+      --bg: #f3f6fb;
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 34px 18px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(ellipse at 12% 8%, rgba(83, 124, 255, .12), transparent 34rem),
+        radial-gradient(ellipse at 90% 90%, rgba(48, 180, 139, .10), transparent 30rem),
+        var(--bg);
+    }
+    .shell { width: min(100%, 590px); }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      margin-bottom: 22px;
+      color: #34445e;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      color: white;
+      background: linear-gradient(145deg, #5379f5, #294bd0);
+      box-shadow: 0 5px 14px rgba(49, 94, 232, .24);
+      font-size: 19px;
+    }
+    .card {
+      padding: clamp(25px, 6vw, 42px);
+      border: 1px solid rgba(220, 228, 239, .9);
+      border-radius: 25px;
+      background: var(--surface);
+      box-shadow: 0 22px 65px rgba(31, 48, 79, .10), 0 2px 8px rgba(31, 48, 79, .04);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 13px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: #24745d;
+      background: var(--mint);
+      font-size: 12px;
+      font-weight: 750;
+    }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: #35a982; }
+    h1 {
+      margin: 0;
+      font-size: clamp(29px, 6vw, 39px);
+      line-height: 1.2;
+      letter-spacing: -.045em;
+    }
+    .intro {
+      margin: 13px 0 29px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+    label {
+      display: block;
+      margin-bottom: 9px;
+      color: #34445e;
+      font-size: 13px;
+      font-weight: 750;
+    }
+    .input-wrap { position: relative; }
+    input {
+      width: 100%;
+      min-height: 57px;
+      padding: 0 16px;
+      border: 1.5px solid var(--line);
+      border-radius: 13px;
+      outline: none;
+      color: var(--ink);
+      background: #fbfcfe;
+      font: inherit;
+      font-size: 15px;
+      direction: ltr;
+      text-align: left;
+      transition: border-color .18s, box-shadow .18s, background .18s;
+    }
+    input::placeholder { color: #9aa6b7; }
+    input:focus {
+      border-color: #7895f4;
+      background: white;
+      box-shadow: 0 0 0 4px rgba(49, 94, 232, .10);
+    }
+    button {
+      min-height: 53px;
+      border: 0;
+      border-radius: 13px;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform .15s, background .15s, box-shadow .15s;
+    }
+    button:active { transform: translateY(1px); }
+    button:focus-visible { outline: 3px solid rgba(49, 94, 232, .3); outline-offset: 3px; }
+    .submit {
+      width: 100%;
+      margin-top: 13px;
+      color: white;
+      background: var(--blue);
+      box-shadow: 0 7px 17px rgba(49, 94, 232, .20);
+      font-size: 15px;
+    }
+    .submit:hover { background: var(--blue-dark); box-shadow: 0 9px 20px rgba(49, 94, 232, .26); }
+    .submit:disabled { opacity: .65; cursor: wait; box-shadow: none; }
+    .status {
+      min-height: 22px;
+      margin: 12px 2px 0;
+      color: #b33b3b;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .result {
+      margin-top: 22px;
+      padding: 19px;
+      border: 1px solid #d8eee6;
+      border-radius: 16px;
+      background: #f5fbf8;
+    }
+    .result[hidden] { display: none; }
+    .result-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: #26765c;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .result-link {
+      display: block;
+      overflow-wrap: anywhere;
+      color: #1e4dc9;
+      font-size: 19px;
+      font-weight: 800;
+      direction: ltr;
+      text-align: left;
+      text-decoration: none;
+    }
+    .result-link:hover { text-decoration: underline; }
+    .result-title {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+    .actions { display: flex; gap: 9px; margin-top: 16px; }
+    .copy {
+      flex: 1;
+      color: white;
+      background: #237a60;
+    }
+    .copy:hover { background: #19634d; }
+    .open {
+      padding: 0 17px;
+      color: #315ee8;
+      border: 1px solid #dce5fb;
+      background: white;
+    }
+    .open:hover { background: #f1f5ff; }
+    .footnote {
+      margin: 20px 4px 0;
+      color: #8490a2;
+      font-size: 11px;
+      line-height: 1.7;
+      text-align: center;
+    }
+    .footnote a { color: #64748b; }
+    @media (max-width: 430px) {
+      body { padding: 18px 12px; }
+      .card { border-radius: 20px; }
+      .actions { flex-direction: column; }
+      .open { min-height: 46px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">↗</span><span>כלי קטן, קישור קצר</span></div>
+    <section class="card" aria-labelledby="page-title">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> מבוסס על שירות דידלי</div>
+      <h1 id="page-title">מקצרים את הדרך.</h1>
+      <p class="intro">מדביקים קישור ארוך, לוחצים על הכפתור — ומקבלים קישור קצר ונוח לשיתוף.</p>
+
+      <form id="shorten-form" novalidate>
+        <label for="long-url">איזה קישור נרצה לקצר?</label>
+        <div class="input-wrap">
+          <input id="long-url" name="url" type="url" inputmode="url" autocomplete="url"
+            placeholder="https://example.com/your-long-link" required>
+        </div>
+        <button class="submit" id="submit-button" type="submit">קצר לי את הקישור</button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </form>
+
+      <section class="result" id="result" aria-live="polite" hidden>
+        <div class="result-heading"><span aria-hidden="true">✓</span> הקישור שלך מוכן</div>
+        <a class="result-link" id="short-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+        <div class="result-title" id="page-name"></div>
+        <div class="actions">
+          <button class="copy" id="copy-button" type="button">העתקת הקישור</button>
+          <button class="open" id="open-button" type="button">פתיחת הקישור ↗</button>
+        </div>
+      </section>
+    </section>
+    <p class="footnote">השירות מקצר באמצעות <a href="https://did.li/" target="_blank" rel="noopener noreferrer">דידלי</a>. הכתובת שהזנת נשלחת לשירות לצורך יצירת הקיצור.</p>
+  </main>
+
+  <script>
+    (() => {
+      const API = "https://6ejpppqpkh.execute-api.eu-west-1.amazonaws.com/Prod/create";
+      const form = document.getElementById("shorten-form");
+      const input = document.getElementById("long-url");
+      const submit = document.getElementById("submit-button");
+      const status = document.getElementById("status");
+      const result = document.getElementById("result");
+      const shortLink = document.getElementById("short-link");
+      const pageName = document.getElementById("page-name");
+      const copyButton = document.getElementById("copy-button");
+      const openButton = document.getElementById("open-button");
+      let currentShortUrl = "";
+
+      function setStatus(message, isError = true) {
+        status.textContent = message;
+        status.style.color = isError ? "#b33b3b" : "#26765c";
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const raw = input.value.trim();
+        result.hidden = true;
+        setStatus("");
+        if (!raw) {
+          setStatus("צריך להדביק כתובת לפני שמקצרים.");
+          input.focus();
+          return;
+        }
+
+        let parsed;
+        try {
+          parsed = new URL(raw);
+          if (parsed.protocol !== "http:" && parsed.protocol !== "https:") throw new Error("protocol");
+        } catch {
+          setStatus("זו לא נראית כתובת תקינה. יש להזין קישור שמתחיל ב־https:// או http://.");
+          input.focus();
+          return;
+        }
+
+        submit.disabled = true;
+        submit.textContent = "מקצר…";
+        setStatus("שולח את הקישור לשירות דידלי…", false);
+
+        try {
+          const response = await fetch(API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: parsed.href })
+          });
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          const data = await response.json();
+          if (!data || !data.code || !/^[A-Za-z0-9_-]+$/.test(String(data.code))) {
+            throw new Error("לא התקבל קוד קיצור תקין מהשירות.");
+          }
+
+          currentShortUrl = "https://did.li/" + encodeURIComponent(data.code);
+          shortLink.href = currentShortUrl;
+          shortLink.textContent = currentShortUrl;
+          pageName.textContent = data.title ? String(data.title) : "";
+          result.hidden = false;
+          copyButton.textContent = "העתקת הקישור";
+          setStatus("הקישור נוצר בהצלחה.", false);
+        } catch (error) {
+          console.error("Didli request failed:", error);
+          if (error instanceof TypeError) {
+            setStatus("לא הצלחנו להתחבר לשירות. ייתכן שזו תקלה זמנית או חסימת רשת; אפשר לנסות שוב.");
+          } else {
+            setStatus("דידלי לא הצליח ליצור קיצור כרגע. " + (error.message || "כדאי לנסות שוב."));
+          }
+        } finally {
+          submit.disabled = false;
+          submit.textContent = "קצר לי את הקישור";
+        }
+      });
+
+      copyButton.addEventListener("click", async () => {
+        if (!currentShortUrl) return;
+        try {
+          await navigator.clipboard.writeText(currentShortUrl);
+          copyButton.textContent = "הועתק ✓";
+        } catch {
+          const helper = document.createElement("textarea");
+          helper.value = currentShortUrl;
+          helper.style.position = "fixed";
+          helper.style.opacity = "0";
+          document.body.appendChild(helper);
+          helper.select();
+          const copied = document.execCommand("copy");
+          helper.remove();
+          copyButton.textContent = copied ? "הועתק ✓" : "לא ניתן להעתיק";
+        }
+      });
+
+      openButton.addEventListener("click", () => {
+        if (currentShortUrl) window.open(currentShortUrl, "_blank", "noopener,noreferrer");
+      });
+
+      input.addEventListener("input", () => {
+        if (!result.hidden) result.hidden = true;
+        if (status.textContent) setStatus("");
+      });
+    })();
+  </script>
+</body>
+</html>
