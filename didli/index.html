@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101827">
   <meta name="description" content="קיצור קישורים פשוט ומהיר באמצעות דידלי.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="קיצור קישורים">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <title>קיצור קישורים</title>
   <style>
     :root {
@@ -109,6 +113,8 @@
       font-size: 12px;
     }
     .paste:hover { background: #eaf0ff; }
+    .paste svg, .new-link svg { width: 18px; height: 18px; vertical-align: middle; }
+    .paste { display: grid; place-items: center; width: 42px; padding: 0; }
     input {
       width: 100%;
       min-height: 57px;
@@ -247,7 +253,7 @@
         <div class="input-wrap">
           <input id="long-url" name="url" type="url" inputmode="url" autocomplete="url"
             placeholder="https://example.com/כתובת-ארוכה" required>
-          <button class="paste" id="paste-button" type="button">הדבקה</button>
+          <button class="paste" id="paste-button" type="button" aria-label="הדבקה מהלוח" title="הדבקה מהלוח"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h2"/></svg></button>
         </div>
         <button class="submit" id="submit-button" type="submit">קיצור כתובת</button>
         <p class="status" id="status" role="status" aria-live="polite"></p>
@@ -261,7 +267,7 @@
           <button class="copy" id="copy-button" type="button">העתקת כתובת</button>
           <button class="open" id="open-button" type="button">פתיחת כתובת ↗</button>
         </div>
-        <button class="new-link" id="new-link-button" type="button">מחיקת הקישור ויצירת קישור חדש</button>
+        <button class="new-link" id="new-link-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg> בצע שוב</button>
       </section>
     </section>
     <p class="footnote">יצירת הכתובת המקוצרת מתבצעת באמצעות שירות <a href="https://did.li/" target="_blank" rel="noopener noreferrer">דידלי</a>. הכתובת המקורית נשלחת לשירות לצורך עיבוד הבקשה.</p>
@@ -319,8 +325,14 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ url: parsed.href })
           });
-          if (!response.ok) throw new Error("HTTP " + response.status);
-          const data = await response.json();
+          if (!response.ok) {
+            if (response.status === 429) throw new Error("השירות קיבל יותר מדי בקשות. כדאי להמתין מעט ולנסות שוב.");
+            if (response.status >= 500) throw new Error("שירות הקיצור אינו זמין כרגע. יש לנסות שוב בעוד כמה דקות.");
+            throw new Error("השירות דחה את הבקשה (קוד " + response.status + "). כדאי לבדוק את הכתובת ולנסות שוב.");
+          }
+          let data;
+          try { data = await response.json(); }
+          catch { throw new Error("השירות החזיר תשובה לא תקינה. אפשר לנסות שוב."); }
           if (!data || !data.code || !/^[A-Za-z0-9_-]+$/.test(String(data.code))) {
             throw new Error("לא התקבל קוד קיצור תקין מהשירות.");
           }
@@ -334,10 +346,12 @@
           setStatus("הכתובת המקוצרת נוצרה בהצלחה.", false);
         } catch (error) {
           console.error("Didli request failed:", error);
-          if (error instanceof TypeError) {
-            setStatus("לא ניתן להתחבר לשירות. ייתכן שמדובר בתקלה זמנית או בהגבלת רשת. ניתן לנסות שוב.");
+          if (error.name === "AbortError") {
+            setStatus("הבקשה ארכה זמן רב מדי. בדקו את החיבור לאינטרנט ונסו שוב.");
+          } else if (error instanceof TypeError) {
+            setStatus("לא ניתן ליצור קשר עם שירות הקיצור. בדקו את החיבור לאינטרנט או נסו שוב מאוחר יותר.");
           } else {
-            setStatus("לא ניתן ליצור כתובת מקוצרת כרגע. " + (error.message || "ניתן לנסות שוב."));
+            setStatus(error.message || "לא ניתן ליצור קישור כרגע. נסו שוב מאוחר יותר.");
           }
         } finally {
           submit.disabled = false;
@@ -400,6 +414,14 @@
         if (!result.hidden) result.hidden = true;
         if (status.textContent) setStatus("");
       });
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(error => {
+            console.warn("Offline support registration failed:", error);
+          });
+        });
+      }
     })();
   </script>
 </body>
