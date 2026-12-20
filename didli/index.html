@@ -249,120 +249,134 @@
     }
     .footnote a { color: #64748b; }
 
-    /* Refined visual layer */
+    /* Refined visual layer: retain the original light appearance */
     body {
-      color: #f5f7ff;
+      color: var(--ink);
       background:
-        radial-gradient(ellipse at 14% 12%, rgba(93, 112, 255, .30), transparent 32rem),
-        radial-gradient(ellipse at 88% 78%, rgba(30, 208, 177, .18), transparent 29rem),
-        linear-gradient(145deg, #0b1224 0%, #111d36 52%, #101a2e 100%);
+        radial-gradient(ellipse at 12% 8%, rgba(83, 124, 255, .12), transparent 34rem),
+        radial-gradient(ellipse at 90% 90%, rgba(48, 180, 139, .10), transparent 30rem),
+        var(--bg);
     }
-    .brand { color: #dce5ff; font-size: 15px; margin-bottom: 16px; }
+    .brand { color: #34445e; font-size: 14px; margin-bottom: 16px; }
     .brand-mark {
-      width: 42px; height: 42px; border-radius: 14px;
-      background: linear-gradient(145deg, #8a9bff, #4b5fe0 58%, #24b99a);
-      box-shadow: 0 8px 24px rgba(85, 105, 240, .35);
-      font-size: 23px;
+      width: 34px; height: 34px; border-radius: 11px;
+      background: linear-gradient(145deg, #5379f5, #294bd0);
+      box-shadow: 0 5px 14px rgba(49, 94, 232, .24);
+      font-size: 19px;
     }
     .top-actions { display: flex; justify-content: center; margin: 0 0 22px; }
     .top-actions[hidden] { display: none !important; }
     .history-nav {
-      min-height: 43px; padding: 0 17px; color: #e8edff;
-      border: 1px solid rgba(177, 193, 255, .28);
-      background: rgba(255,255,255,.08); backdrop-filter: blur(14px);
-      box-shadow: 0 8px 24px rgba(0,0,0,.14); font-size: 13px;
+      min-height: 43px; padding: 0 17px; color: #315ee8;
+      border: 1px solid #dce5fb; background: #fff;
+      box-shadow: 0 5px 16px rgba(31,48,79,.07); font-size: 13px;
     }
-    .history-nav:hover { background: rgba(255,255,255,.15); }
+    .history-nav:hover { background: #f5f7ff; }
     .card {
-      border: 1px solid rgba(255,255,255,.62);
-      background: linear-gradient(145deg, rgba(255,255,255,.99), rgba(245,248,255,.97));
-      box-shadow: 0 28px 90px rgba(0,0,0,.30), 0 2px 12px rgba(255,255,255,.12);
+      border: 1px solid rgba(220, 228, 239, .9);
+      background: var(--surface);
+      box-shadow: 0 22px 65px rgba(31, 48, 79, .10), 0 2px 8px rgba(31, 48, 79, .04);
+      animation: card-arrive .45s ease both;
     }
-    h1 {
-      background: linear-gradient(100deg, #172a55 5%, #405bd5 55%, #168b83 100%);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-      letter-spacing: -.055em;
-    }
-    .intro { font-size: 15.5px; }
-    input { background: #f6f8fd; border-color: #dce4f2; }
+    h1 { color: var(--ink); background: none; -webkit-text-fill-color: currentColor; letter-spacing: -.045em; }
+    .intro { font-size: 15px; }
+    input { background: #fbfcfe; border-color: var(--line); }
     .submit {
-      background: linear-gradient(105deg, #5369ed, #3855d7 55%, #238d91);
-      box-shadow: 0 10px 24px rgba(62, 88, 220, .28);
+      background: var(--blue);
+      box-shadow: 0 7px 17px rgba(49, 94, 232, .20);
     }
-    .submit:hover { background: linear-gradient(105deg, #465de0, #2d49c6 55%, #167d82); }
+    .submit:hover { background: var(--blue-dark); }
     .history { display: none; margin-top: 0; }
-    .history.visible { display: block; }
+    .history.visible { display: block; animation: card-arrive .35s ease both; }
     .history-page-head {
       display: flex; align-items: center; justify-content: space-between;
       gap: 14px; margin-bottom: 18px;
     }
     .history-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .history-note {
-      margin: 0 0 18px; padding: 15px 17px; border: 1px solid rgba(178,197,255,.22);
-      border-radius: 15px; color: #dce5ff; background: rgba(255,255,255,.075);
+      margin: 0 0 18px; padding: 14px 17px; border: 1px solid #dce6f5;
+      border-radius: 14px; color: #52627a; background: rgba(255,255,255,.88);
       font-size: 13px; line-height: 1.7;
     }
-    .history-note strong { color: #fff; }
-    .history-note small { display: block; margin-top: 3px; color: #b8c5e5; font-size: 12px; }
-    .export-history, .import-history {
-      min-height: 37px; padding: 0 12px; color: #e8edff;
-      border: 1px solid rgba(191,203,255,.28); background: rgba(255,255,255,.09); font-size: 12px;
+    .history-note strong { color: #263957; }
+    .history-note small { display: block; margin-top: 3px; color: #78869d; font-size: 12px; }
+    .export-history {
+      min-height: 37px; padding: 0 12px; color: #315ee8;
+      border: 1px solid #dce5fb; background: #fff; font-size: 12px;
     }
-    .export-history:hover, .import-history:hover { background: rgba(255,255,255,.16); }
-    .history-item {
-      position: relative; overflow: hidden; padding: 0; border: 1px solid #dce5f4;
-      border-radius: 18px; background: #fff; box-shadow: 0 12px 30px rgba(0,0,0,.16);
-    }
-    .history-item::before {
-      content: ""; position: absolute; inset: 0 0 0 auto; width: 4px;
-      background: linear-gradient(180deg,#6278f4,#25a99a);
-    }
-    .history-card-inner { padding: 18px 20px 17px; }
-    .history-card-top { display: flex; align-items: flex-start; gap: 12px; }
-    .history-number {
-      display: grid; place-items: center; flex: 0 0 34px; height: 34px;
-      border-radius: 11px; color: #4058c8; background: #edf1ff; font-size: 12px; font-weight: 800;
-    }
-    .history-title { margin: 0 0 3px; color: #182743; font-size: 15px; line-height: 1.5; }
-    .history-subtitle { color: #8793a8; font-size: 11px; }
-    .history-fields { display: grid; gap: 10px; margin-top: 15px; }
-    .history-field {
-      min-width: 0; padding: 10px 12px; border: 1px solid #edf0f6;
-      border-radius: 11px; background: #f8faff;
-    }
-    .history-label { margin-bottom: 5px; color: #78869d; font-size: 10px; letter-spacing: .02em; }
-    .history-url { color: #3157c9; font-size: 12px; line-height: 1.55; }
-    .history-field.short-field { border-color: #dcece8; background: #f3faf8; }
-    .history-field.short-field .history-url { color: #16775f; font-weight: 750; }
-    .history-actions { padding-top: 13px; border-top: 1px solid #edf0f6; }
-    .history-actions button { border-radius: 9px; }
-    .history-copy { background: linear-gradient(100deg,#2d9278,#21765f); }
-    .history-open { border-color: #dce4fb; background: #f7f8ff; }
-    .history-delete { border-color: #f1e1e1; background: #fffafa; }
+    .export-history:hover { background: #f5f7ff; }
     .history-page-head h2 {
-      margin: 0; color: #f4f6ff; font-size: clamp(23px, 5vw, 30px);
+      margin: 0; color: var(--ink); font-size: clamp(23px, 5vw, 30px);
       letter-spacing: -.035em;
     }
     .back-shortener {
-      min-height: 41px; padding: 0 14px; color: #e9edff;
-      border: 1px solid rgba(191,203,255,.28);
-      background: rgba(255,255,255,.09); font-size: 12px;
+      min-height: 41px; padding: 0 14px; color: #52627a;
+      border: 1px solid #dfe5ee; background: #fff; font-size: 12px;
     }
-    .back-shortener:hover { background: rgba(255,255,255,.16); }
+    .back-shortener:hover { background: #f5f7fb; }
     .history-head { display: none; }
     .history-empty {
-      padding: 34px 18px; border: 1px dashed rgba(206,218,255,.3);
-      border-radius: 18px; color: #d4dcf5; background: rgba(255,255,255,.07);
+      padding: 30px 18px; border: 1px dashed #d8e0eb;
+      border-radius: 16px; color: var(--muted); background: rgba(255,255,255,.7);
+      font-size: 13px; text-align: center;
     }
-    .history-list { gap: 14px; }
+    .history-list { display: grid; gap: 12px; }
     .history-item {
-      padding: 19px; border: 1px solid rgba(255,255,255,.58);
-      border-radius: 18px; background: linear-gradient(145deg,#fff,#f2f6ff);
-      box-shadow: 0 12px 32px rgba(0,0,0,.18);
+      position: relative; overflow: hidden; padding: 0;
+      border: 1px solid #e2e8f1; border-radius: 15px;
+      background: #fff; box-shadow: 0 5px 18px rgba(31,48,79,.055);
+      font-family: Arial, "Segoe UI", sans-serif;
+      animation: history-arrive .3s ease both;
+      transition: transform .18s ease, box-shadow .18s ease;
     }
-    .history-title { font-size: 16px; }
-    .footnote { color: #aab6d3; }
-    .footnote a { color: #d7e0ff; }
+    .history-item:hover { transform: translateY(-2px); box-shadow: 0 9px 24px rgba(31,48,79,.09); }
+    .history-item::before {
+      content: ""; position: absolute; inset: 0 0 0 auto; width: 3px;
+      background: linear-gradient(180deg,#6278f4,#25a99a);
+    }
+    .history-card-inner { padding: 16px 18px 15px; }
+    .history-card-top { display: flex; align-items: flex-start; gap: 11px; }
+    .history-number {
+      display: grid; place-items: center; flex: 0 0 31px; height: 31px;
+      border-radius: 9px; color: #4058c8; background: #edf1ff;
+      font-size: 11px; font-weight: 600;
+    }
+    .history-title {
+      margin: 0 0 3px; color: #26364f; font-size: 15px;
+      line-height: 1.55; font-weight: 600; letter-spacing: 0;
+      overflow-wrap: anywhere;
+    }
+    .history-subtitle { color: #8994a5; font-size: 11px; font-weight: 400; }
+    .history-fields { display: grid; gap: 8px; margin-top: 13px; }
+    .history-field {
+      min-width: 0; padding: 9px 11px; border: 1px solid #edf0f5;
+      border-radius: 9px; background: #fafbfe;
+    }
+    .history-label { margin-bottom: 4px; color: #8290a4; font-size: 10px; font-weight: 600; }
+    .history-url {
+      display: block; color: #3157c9; font-family: Arial, "Segoe UI", sans-serif;
+      font-size: 12px; line-height: 1.6; font-weight: 400;
+    }
+    .history-field.short-field { border-color: #e0eee9; background: #f6fbf9; }
+    .history-field.short-field .history-url { color: #18765f; font-weight: 600; }
+    .history-actions { padding-top: 11px; border-top: 1px solid #edf0f5; }
+    .history-actions button { min-height: 35px; border-radius: 9px; font-size: 12px; font-weight: 600; }
+    .history-copy { background: #237a60; }
+    .history-open { border-color: #dce4fb; background: #f7f8ff; }
+    .history-delete { border-color: #f0dddd; background: #fff; }
+    .footnote { color: #8490a2; }
+    .footnote a { color: #64748b; }
+    @keyframes card-arrive {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes history-arrive {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .card, .history.visible, .history-item { animation: none !important; transition: none !important; }
+    }
     @media (max-width: 430px) {
       body { padding: 22px 12px; }
       .top-actions { margin-bottom: 16px; }
@@ -414,7 +428,7 @@
     <section class="history" id="history-page" aria-labelledby="history-heading">
       <div class="history-page-head">
         <h2 id="history-heading">היסטוריית קיצורים</h2>
-        <div class="history-tools"><button class="export-history" id="export-history" type="button">↓ ייצוא גיבוי</button><button class="import-history" id="import-history" type="button">↑ ייבוא גיבוי</button><input id="import-file" type="file" accept="application/json,.json" hidden><button class="clear-history" id="clear-history" type="button" hidden>מחיקת כל ההיסטוריה</button><button class="back-shortener" id="back-shortener" type="button">→ חזרה לקיצור</button></div>
+        <div class="history-tools"><button class="export-history" id="export-history" type="button">↓ ייצוא גיבוי</button><button class="clear-history" id="clear-history" type="button" hidden>מחיקת כל ההיסטוריה</button><button class="back-shortener" id="back-shortener" type="button">→ חזרה לקיצור</button></div>
       </div>
       <div class="history-note"><strong>ההיסטוריה נשמרת מקומית בדפדפן הזה בלבד.</strong> היא אינה מסתנכרנת אוטומטית בין מחשבים או בין גלישה רגילה לגלישה בסתר.<small>כדי להעביר קישורים למכשיר אחר, ייצא קובץ גיבוי וייבא אותו שם.</small></div>
       <p id="history-status" role="status" aria-live="polite" style="min-height:20px;margin:0 2px 12px;color:#dce5ff;font-size:12px"></p>
@@ -444,8 +458,6 @@
       const showHistoryButton = document.getElementById("show-history");
       const backShortenerButton = document.getElementById("back-shortener");
       const exportHistoryButton = document.getElementById("export-history");
-      const importHistoryButton = document.getElementById("import-history");
-      const importFileInput = document.getElementById("import-file");
       const historyStatus = document.getElementById("history-status");
       const HISTORY_KEY = "didli-link-history-v1";
       let currentShortUrl = "";
@@ -711,37 +723,6 @@
         link.remove();
         URL.revokeObjectURL(url);
         historyStatus.textContent = "קובץ הגיבוי הורד בהצלחה.";
-      });
-
-      importHistoryButton.addEventListener("click", () => importFileInput.click());
-      importFileInput.addEventListener("change", async () => {
-        const file = importFileInput.files && importFileInput.files[0];
-        if (!file) return;
-        try {
-          const data = JSON.parse(await file.text());
-          const incoming = Array.isArray(data) ? data : data && data.items;
-          if (!Array.isArray(incoming)) throw new Error("קובץ הגיבוי אינו במבנה מוכר.");
-          const valid = incoming.filter(item => {
-            if (!item || typeof item.originalUrl !== "string" || typeof item.shortUrl !== "string") return false;
-            try {
-              const original = new URL(item.originalUrl);
-              const shortened = new URL(item.shortUrl);
-              return ["http:", "https:"].includes(original.protocol) && ["http:", "https:"].includes(shortened.protocol);
-            } catch { return false; }
-          });
-          if (!valid.length && incoming.length) throw new Error("לא נמצאו בקובץ קישורים תקינים.");
-          const merged = readHistory();
-          const known = new Set(merged.map(item => item.shortUrl));
-          let added = 0;
-          valid.forEach(item => {
-            if (!known.has(item.shortUrl)) { merged.push(item); known.add(item.shortUrl); added++; }
-          });
-          if (!writeHistory(merged)) throw new Error("לא ניתן לשמור את הייבוא. ייתכן שאחסון הדפדפן מלא.");
-          renderHistory();
-          historyStatus.textContent = "הייבוא הושלם: נוספו " + added + " קישורים חדשים.";
-        } catch (error) {
-          historyStatus.textContent = error.message || "לא ניתן לקרוא את קובץ הגיבוי.";
-        } finally { importFileInput.value = ""; }
       });
 
       clearHistoryButton.addEventListener("click", () => {
