@@ -428,9 +428,9 @@
     <section class="history" id="history-page" aria-labelledby="history-heading">
       <div class="history-page-head">
         <h2 id="history-heading">היסטוריית קיצורים</h2>
-        <div class="history-tools"><button class="export-history" id="export-history" type="button">↓ ייצוא גיבוי</button><button class="clear-history" id="clear-history" type="button" hidden>מחיקת כל ההיסטוריה</button><button class="back-shortener" id="back-shortener" type="button">→ חזרה לקיצור</button></div>
+        <div class="history-tools"><button class="export-history" id="export-pdf" type="button">PDF</button><button class="export-history" id="export-xlsx" type="button">Excel</button><button class="export-history" id="export-txt" type="button">TXT</button><button class="export-history" id="copy-all-history" type="button">העתקת הכול</button><button class="clear-history" id="clear-history" type="button" hidden>מחיקת כל ההיסטוריה</button><button class="back-shortener" id="back-shortener" type="button">→ חזרה לקיצור</button></div>
       </div>
-      <div class="history-note"><strong>ההיסטוריה נשמרת מקומית בדפדפן הזה בלבד.</strong> היא אינה מסתנכרנת אוטומטית בין מחשבים או בין גלישה רגילה לגלישה בסתר.<small>כדי להעביר קישורים למכשיר אחר, ייצא קובץ גיבוי וייבא אותו שם.</small></div>
+      <div class="history-note"><strong>ההיסטוריה נשמרת מקומית בדפדפן הזה בלבד.</strong> היא אינה מסתנכרנת אוטומטית בין מחשבים או בין גלישה רגילה לגלישה בסתר.<small>אפשר לשמור עותק לקריאה, להעתקה או לניהול באמצעות אפשרויות הייצוא.</small></div>
       <p id="history-status" role="status" aria-live="polite" style="min-height:20px;margin:0 2px 12px;color:#dce5ff;font-size:12px"></p>
       <div class="history-list" id="history-list"><div class="history-empty">קישורים שתיצור יופיעו כאן.</div></div>
     </section>
@@ -457,7 +457,10 @@
       const historyPage = document.getElementById("history-page");
       const showHistoryButton = document.getElementById("show-history");
       const backShortenerButton = document.getElementById("back-shortener");
-      const exportHistoryButton = document.getElementById("export-history");
+      const exportPdfButton = document.getElementById("export-pdf");
+      const exportXlsxButton = document.getElementById("export-xlsx");
+      const exportTxtButton = document.getElementById("export-txt");
+      const copyAllHistoryButton = document.getElementById("copy-all-history");
       const historyStatus = document.getElementById("history-status");
       const HISTORY_KEY = "didli-link-history-v1";
       let currentShortUrl = "";
@@ -711,18 +714,136 @@
         if (currentShortUrl) window.open(currentShortUrl, "_blank", "noopener,noreferrer");
       });
 
-      exportHistoryButton.addEventListener("click", () => {
-        const items = readHistory();
-        const blob = new Blob([JSON.stringify({ format: "didli-history", version: 1, exportedAt: new Date().toISOString(), items }, null, 2)], { type: "application/json;charset=utf-8" });
+      function exportRows() {
+        return readHistory().map(item => ({
+          title: item.title || "דף ללא כותרת",
+          originalUrl: item.originalUrl,
+          shortUrl: item.shortUrl,
+          createdAt: item.createdAt ? new Date(item.createdAt).toLocaleString("he-IL") : ""
+        }));
+      }
+
+      function downloadFile(blob, filename) {
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = "didli-history-" + new Date().toISOString().slice(0,10) + ".json";
+        link.download = filename;
         document.body.appendChild(link);
         link.click();
         link.remove();
-        URL.revokeObjectURL(url);
-        historyStatus.textContent = "קובץ הגיבוי הורד בהצלחה.";
+        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      function textForExport(rows) {
+        return ["קיצור קישורים", "תאריך ייצוא: " + new Date().toLocaleString("he-IL"), "מספר קישורים: " + rows.length, "", ...rows.flatMap((item, index) => [
+          "────────────────────────",
+          (index + 1) + ". " + item.title,
+          "כתובת מקורית: " + item.originalUrl,
+          "קישור מקוצר: " + item.shortUrl,
+          "תאריך יצירה: " + (item.createdAt || "לא ידוע"),
+          ""
+        ])].join("\r\n");
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[char]);
+      }
+
+      exportTxtButton.addEventListener("click", () => {
+        const rows = exportRows();
+        if (!rows.length) { historyStatus.textContent = "אין עדיין קישורים לייצוא."; return; }
+        const blob = new Blob(["\\uFEFF", textForExport(rows)], { type: "text/plain;charset=utf-8" });
+        downloadFile(blob, "didli-links-" + new Date().toISOString().slice(0,10) + ".txt");
+        historyStatus.textContent = "קובץ הטקסט הורד בהצלחה.";
+      });
+
+      copyAllHistoryButton.addEventListener("click", async () => {
+        const rows = exportRows();
+        if (!rows.length) { historyStatus.textContent = "אין עדיין קישורים להעתקה."; return; }
+        try {
+          await navigator.clipboard.writeText(textForExport(rows));
+          historyStatus.textContent = "כל הקישורים הועתקו ללוח.";
+        } catch {
+          const helper = document.createElement("textarea");
+          helper.value = textForExport(rows);
+          helper.style.position = "fixed";
+          helper.style.opacity = "0";
+          document.body.appendChild(helper);
+          helper.select();
+          const copied = document.execCommand("copy");
+          helper.remove();
+          historyStatus.textContent = copied ? "כל הקישורים הועתקו ללוח." : "ההעתקה נכשלה. אפשר להוריד קובץ TXT.";
+        }
+      });
+
+      exportPdfButton.addEventListener("click", () => {
+        const rows = exportRows();
+        if (!rows.length) { historyStatus.textContent = "אין עדיין קישורים לייצוא."; return; }
+        const printWindow = window.open("", "_blank");
+        if (!printWindow) { historyStatus.textContent = "הדפדפן חסם את החלון. יש לאפשר חלונות קופצים לאתר ולנסות שוב."; return; }
+        const cards = rows.map((item, index) => `
+          <article class="entry">
+            <h2>${index + 1}. ${escapeHtml(item.title)}</h2>
+            <div class="field"><b>כתובת מקורית</b><a href="${escapeHtml(item.originalUrl)}">${escapeHtml(item.originalUrl)}</a></div>
+            <div class="field short"><b>קישור מקוצר</b><a href="${escapeHtml(item.shortUrl)}">${escapeHtml(item.shortUrl)}</a></div>
+            <small>${item.createdAt ? "נוצר: " + escapeHtml(item.createdAt) : ""}</small>
+          </article>`).join("");
+        printWindow.document.write(`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>גיבוי קישורים – דידלי</title><style>
+          *{box-sizing:border-box}body{margin:0;padding:38px;color:#1d2b40;background:#fff;font-family:Arial,"Segoe UI",sans-serif;direction:rtl}
+          header{padding-bottom:20px;border-bottom:2px solid #315ee8;margin-bottom:22px}h1{margin:0 0 8px;color:#2449a8;font-size:27px}
+          .meta{color:#65748a;font-size:12px}.entry{padding:15px 0;border-bottom:1px solid #e3e9f1;break-inside:avoid}
+          h2{margin:0 0 10px;font-size:16px;color:#26364f}.field{margin:7px 0;padding:9px 11px;border:1px solid #e8edf4;border-radius:7px;background:#fafbfd}
+          .field b{display:block;margin-bottom:4px;color:#6b7a90;font-size:10px}.field a{display:block;direction:ltr;text-align:left;overflow-wrap:anywhere;color:#315ee8;font-size:12px;text-decoration:none}
+          .short{background:#f3faf7;border-color:#dceee6}.short a{color:#18765f;font-weight:bold}small{color:#8994a5;font-size:10px}
+          footer{margin-top:22px;color:#8994a5;font-size:10px;text-align:center}
+          @page{size:A4;margin:16mm}@media print{body{padding:0}.entry{break-inside:avoid}}
+        </style></head><body><header><h1>קיצור קישורים</h1><div class="meta">גיבוי היסטוריית קישורים · הופק בתאריך ${escapeHtml(new Date().toLocaleString("he-IL"))} · ${rows.length} קישורים</div></header>${cards}<footer>נוצר באמצעות שירות קיצור הקישורים של דידלי</footer><script>window.onload=()=>window.print();<\/script></body></html>`);
+        printWindow.document.close();
+        historyStatus.textContent = "נפתח מסמך להדפסה. בחלון ההדפסה אפשר לבחור ״שמירה כ-PDF״.";
+      });
+
+      let xlsxLoader;
+      function loadXlsxLibrary() {
+        if (window.XLSX) return Promise.resolve(window.XLSX);
+        if (!xlsxLoader) xlsxLoader = new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+          script.onload = () => window.XLSX ? resolve(window.XLSX) : reject(new Error("ספריית Excel לא נטענה."));
+          script.onerror = () => reject(new Error("לא ניתן לטעון את רכיב Excel. יש לבדוק את החיבור לאינטרנט ולנסות שוב."));
+          document.head.appendChild(script);
+        });
+        return xlsxLoader;
+      }
+
+      exportXlsxButton.addEventListener("click", async () => {
+        const rows = exportRows();
+        if (!rows.length) { historyStatus.textContent = "אין עדיין קישורים לייצוא."; return; }
+        exportXlsxButton.disabled = true;
+        historyStatus.textContent = "מכין קובץ Excel…";
+        try {
+          const XLSX = await loadXlsxLibrary();
+          const data = [["שם הדף", "כתובת מקורית", "קישור מקוצר", "תאריך יצירה"],
+            ...rows.map(item => [item.title, item.originalUrl, item.shortUrl, item.createdAt])];
+          const sheet = XLSX.utils.aoa_to_sheet(data);
+          sheet["!cols"] = [{wch:30},{wch:55},{wch:32},{wch:23}];
+          sheet["!autofilter"] = {ref:"A1:D" + data.length};
+          rows.forEach((item, index) => {
+            const row = index + 2;
+            sheet["B" + row].l = {Target:item.originalUrl, Tooltip:"פתיחת הכתובת המקורית"};
+            sheet["C" + row].l = {Target:item.shortUrl, Tooltip:"פתיחת הקישור המקוצר"};
+          });
+          const book = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(book, sheet, "היסטוריית קישורים");
+          if (book.Workbook && book.Workbook.Views && book.Workbook.Views[0]) book.Workbook.Views[0].RTL = true;
+          XLSX.writeFile(book, "didli-links-" + new Date().toISOString().slice(0,10) + ".xlsx");
+          historyStatus.textContent = "קובץ Excel הורד בהצלחה.";
+        } catch (error) {
+          historyStatus.textContent = error.message || "יצירת קובץ Excel נכשלה.";
+        } finally {
+          exportXlsxButton.disabled = false;
+        }
       });
 
       clearHistoryButton.addEventListener("click", () => {
