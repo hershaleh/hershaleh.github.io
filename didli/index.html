@@ -754,7 +754,7 @@
       exportTxtButton.addEventListener("click", () => {
         const rows = exportRows();
         if (!rows.length) { historyStatus.textContent = "אין עדיין קישורים לייצוא."; return; }
-        const blob = new Blob(["\\uFEFF", textForExport(rows)], { type: "text/plain;charset=utf-8" });
+        const blob = new Blob(["\uFEFF", textForExport(rows)], { type: "text/plain;charset=utf-8" });
         downloadFile(blob, "didli-links-" + new Date().toISOString().slice(0,10) + ".txt");
         historyStatus.textContent = "קובץ הטקסט הורד בהצלחה.";
       });
