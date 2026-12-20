@@ -384,7 +384,7 @@
 <body>
   <main class="shell">
     <div class="brand"><span class="brand-mark" aria-hidden="true">↗</span><span>שירות לקיצור כתובות אינטרנט</span></div>
-    <div class="top-actions"><button class="history-nav" id="show-history" type="button">☷ היסטוריית פניות</button></div>
+    <div class="top-actions"><button class="history-nav" id="show-history" type="button">☷ היסטוריית קיצורים</button></div>
     <section class="card" id="shorten-card" aria-labelledby="page-title">
       <h1 id="page-title">קיצור קישורים</h1>
       <p class="intro">הזינו כתובת אינטרנט לקבלת כתובת מקוצרת, נוחה לשיתוף ולהפצה.</p>
@@ -417,6 +417,7 @@
         <div class="history-tools"><button class="export-history" id="export-history" type="button">↓ ייצוא גיבוי</button><button class="import-history" id="import-history" type="button">↑ ייבוא גיבוי</button><input id="import-file" type="file" accept="application/json,.json" hidden><button class="clear-history" id="clear-history" type="button" hidden>מחיקת כל ההיסטוריה</button><button class="back-shortener" id="back-shortener" type="button">→ חזרה לקיצור</button></div>
       </div>
       <div class="history-note"><strong>ההיסטוריה נשמרת מקומית בדפדפן הזה בלבד.</strong> היא אינה מסתנכרנת אוטומטית בין מחשבים או בין גלישה רגילה לגלישה בסתר.<small>כדי להעביר קישורים למכשיר אחר, ייצא קובץ גיבוי וייבא אותו שם.</small></div>
+      <p id="history-status" role="status" aria-live="polite" style="min-height:20px;margin:0 2px 12px;color:#dce5ff;font-size:12px"></p>
       <div class="history-list" id="history-list"><div class="history-empty">קישורים שתיצור יופיעו כאן.</div></div>
     </section>
     <p class="footnote">יצירת הכתובת המקוצרת מתבצעת באמצעות שירות <a href="https://did.li/" target="_blank" rel="noopener noreferrer">דידלי</a>. הכתובת המקורית נשלחת לשירות לצורך עיבוד הבקשה.</p>
@@ -445,6 +446,7 @@
       const exportHistoryButton = document.getElementById("export-history");
       const importHistoryButton = document.getElementById("import-history");
       const importFileInput = document.getElementById("import-file");
+      const historyStatus = document.getElementById("history-status");
       const HISTORY_KEY = "didli-link-history-v1";
       let currentShortUrl = "";
 
@@ -708,7 +710,7 @@
         link.click();
         link.remove();
         URL.revokeObjectURL(url);
-        setStatus("קובץ הגיבוי הורד.", false);
+        historyStatus.textContent = "קובץ הגיבוי הורד בהצלחה.";
       });
 
       importHistoryButton.addEventListener("click", () => importFileInput.click());
@@ -736,9 +738,9 @@
           });
           if (!writeHistory(merged)) throw new Error("לא ניתן לשמור את הייבוא. ייתכן שאחסון הדפדפן מלא.");
           renderHistory();
-          setStatus("הייבוא הושלם: נוספו " + added + " קישורים חדשים.", false);
+          historyStatus.textContent = "הייבוא הושלם: נוספו " + added + " קישורים חדשים.";
         } catch (error) {
-          setStatus(error.message || "לא ניתן לקרוא את קובץ הגיבוי.");
+          historyStatus.textContent = error.message || "לא ניתן לקרוא את קובץ הגיבוי.";
         } finally { importFileInput.value = ""; }
       });
 
