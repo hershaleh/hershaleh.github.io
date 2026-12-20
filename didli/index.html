@@ -118,7 +118,7 @@
     input {
       width: 100%;
       min-height: 57px;
-      padding: 0 16px;
+      padding: 0 60px 0 16px;
       border: 1.5px solid var(--line);
       border-radius: 13px;
       outline: none;
@@ -492,7 +492,7 @@
           copyButton.textContent = "העתקת כתובת";
           const saved = addToHistory({ title: data.title ? String(data.title) : "", originalUrl: parsed.href, shortUrl: currentShortUrl, createdAt: Date.now() });
           renderHistory();
-          setStatus(saved ? "הכתובת המקוצרת נוצרה בהצלחה ונשמרה בהיסטוריה." : "הכתובת נוצרה, אך לא ניתן לשמור אותה בהיסטוריה. ייתכן שאחסון הדפדפן מלא.", false);
+          setStatus(saved ? "הכתובת המקוצרת נוצרה בהצלחה ונשמרה בהיסטוריה." : "הכתובת נוצרה, אך לא ניתן לשמור אותה בהיסטוריה. ייתכן שאחסון הדפדפן מלא.", !saved);
         } catch (error) {
           console.error("Didli request failed:", error);
           if (error.name === "AbortError") {
