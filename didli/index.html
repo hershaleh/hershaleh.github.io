@@ -37,7 +37,7 @@
         radial-gradient(ellipse at 90% 90%, rgba(48, 180, 139, .10), transparent 30rem),
         var(--bg);
     }
-    .shell { width: min(100%, 590px); }
+    .shell { width: min(100%, 650px); position: relative; }
     .brand {
       display: flex;
       align-items: center;
@@ -248,6 +248,84 @@
       text-align: center;
     }
     .footnote a { color: #64748b; }
+
+    /* Refined visual layer */
+    body {
+      color: #f5f7ff;
+      background:
+        radial-gradient(ellipse at 14% 12%, rgba(93, 112, 255, .30), transparent 32rem),
+        radial-gradient(ellipse at 88% 78%, rgba(30, 208, 177, .18), transparent 29rem),
+        linear-gradient(145deg, #0b1224 0%, #111d36 52%, #101a2e 100%);
+    }
+    .brand { color: #dce5ff; font-size: 15px; margin-bottom: 16px; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 14px;
+      background: linear-gradient(145deg, #8a9bff, #4b5fe0 58%, #24b99a);
+      box-shadow: 0 8px 24px rgba(85, 105, 240, .35);
+      font-size: 23px;
+    }
+    .top-actions { display: flex; justify-content: center; margin: 0 0 22px; }
+    .history-nav {
+      min-height: 43px; padding: 0 17px; color: #e8edff;
+      border: 1px solid rgba(177, 193, 255, .28);
+      background: rgba(255,255,255,.08); backdrop-filter: blur(14px);
+      box-shadow: 0 8px 24px rgba(0,0,0,.14); font-size: 13px;
+    }
+    .history-nav:hover { background: rgba(255,255,255,.15); }
+    .card {
+      border: 1px solid rgba(255,255,255,.62);
+      background: linear-gradient(145deg, rgba(255,255,255,.99), rgba(245,248,255,.97));
+      box-shadow: 0 28px 90px rgba(0,0,0,.30), 0 2px 12px rgba(255,255,255,.12);
+    }
+    h1 {
+      background: linear-gradient(100deg, #172a55 5%, #405bd5 55%, #168b83 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      letter-spacing: -.055em;
+    }
+    .intro { font-size: 15.5px; }
+    input { background: #f6f8fd; border-color: #dce4f2; }
+    .submit {
+      background: linear-gradient(105deg, #5369ed, #3855d7 55%, #238d91);
+      box-shadow: 0 10px 24px rgba(62, 88, 220, .28);
+    }
+    .submit:hover { background: linear-gradient(105deg, #465de0, #2d49c6 55%, #167d82); }
+    .history { display: none; margin-top: 0; }
+    .history.visible { display: block; }
+    .history-page-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; margin-bottom: 18px;
+    }
+    .history-page-head h2 {
+      margin: 0; color: #f4f6ff; font-size: clamp(23px, 5vw, 30px);
+      letter-spacing: -.035em;
+    }
+    .back-shortener {
+      min-height: 41px; padding: 0 14px; color: #e9edff;
+      border: 1px solid rgba(191,203,255,.28);
+      background: rgba(255,255,255,.09); font-size: 12px;
+    }
+    .back-shortener:hover { background: rgba(255,255,255,.16); }
+    .history-head { display: none; }
+    .history-empty {
+      padding: 34px 18px; border: 1px dashed rgba(206,218,255,.3);
+      border-radius: 18px; color: #d4dcf5; background: rgba(255,255,255,.07);
+    }
+    .history-list { gap: 14px; }
+    .history-item {
+      padding: 19px; border: 1px solid rgba(255,255,255,.58);
+      border-radius: 18px; background: linear-gradient(145deg,#fff,#f2f6ff);
+      box-shadow: 0 12px 32px rgba(0,0,0,.18);
+    }
+    .history-title { font-size: 16px; }
+    .footnote { color: #aab6d3; }
+    .footnote a { color: #d7e0ff; }
+    @media (max-width: 430px) {
+      body { padding: 22px 12px; }
+      .top-actions { margin-bottom: 16px; }
+      .history-page-head { align-items: flex-start; }
+      .history-page-head h2 { font-size: 23px; }
+      .back-shortener { padding: 0 10px; }
+    }
     @media (max-width: 430px) {
       body { padding: 18px 12px; }
       .card { border-radius: 20px; }
@@ -262,7 +340,8 @@
 <body>
   <main class="shell">
     <div class="brand"><span class="brand-mark" aria-hidden="true">↗</span><span>שירות לקיצור כתובות אינטרנט</span></div>
-    <section class="card" aria-labelledby="page-title">
+    <div class="top-actions"><button class="history-nav" id="show-history" type="button">☷ היסטוריית פניות</button></div>
+    <section class="card" id="shorten-card" aria-labelledby="page-title">
       <h1 id="page-title">קיצור קישורים</h1>
       <p class="intro">הזינו כתובת אינטרנט לקבלת כתובת מקוצרת, נוחה לשיתוף ולהפצה.</p>
 
@@ -288,9 +367,13 @@
         <button class="new-link" id="new-link-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg> בצע שוב</button>
       </section>
     </section>
-    <section class="history" aria-labelledby="history-heading">
+    <section class="history" id="history-page" aria-labelledby="history-heading">
+      <div class="history-page-head">
+        <h2 id="history-heading">היסטוריית פניות</h2>
+        <button class="back-shortener" id="back-shortener" type="button">→ חזרה לקיצור</button>
+      </div>
       <div class="history-head">
-        <h2 id="history-heading">היסטוריית קישורים</h2>
+        <h2>היסטוריית קישורים</h2>
         <button class="clear-history" id="clear-history" type="button" hidden>מחיקת כל ההיסטוריה</button>
       </div>
       <div class="history-list" id="history-list"><div class="history-empty">קישורים שתיצור יופיעו כאן.</div></div>
@@ -314,6 +397,10 @@
       const newLinkButton = document.getElementById("new-link-button");
       const historyList = document.getElementById("history-list");
       const clearHistoryButton = document.getElementById("clear-history");
+      const shortenCard = document.getElementById("shorten-card");
+      const historyPage = document.getElementById("history-page");
+      const showHistoryButton = document.getElementById("show-history");
+      const backShortenerButton = document.getElementById("back-shortener");
       const HISTORY_KEY = "didli-link-history-v1";
       let currentShortUrl = "";
 
@@ -563,6 +650,18 @@
         if (!window.confirm("למחוק את כל היסטוריית הקישורים מהמכשיר הזה?")) return;
         writeHistory([]);
         renderHistory();
+      });
+
+      showHistoryButton.addEventListener("click", () => {
+        shortenCard.hidden = true;
+        document.querySelector(".top-actions").hidden = true;
+        historyPage.classList.add("visible");
+        renderHistory();
+      });
+      backShortenerButton.addEventListener("click", () => {
+        historyPage.classList.remove("visible");
+        shortenCard.hidden = false;
+        document.querySelector(".top-actions").hidden = false;
       });
 
       renderHistory();
