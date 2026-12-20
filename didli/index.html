@@ -465,7 +465,7 @@
         <div class="history-tools"><button class="export-history" id="open-export" type="button"><span aria-hidden="true">↓</span> ייצוא והעתקה</button><button class="clear-history" id="clear-history" type="button" hidden>מחיקת כל ההיסטוריה</button><button class="back-shortener" id="back-shortener" type="button">→ חזרה לקיצור</button></div>
       </div>
       <div class="history-note"><span class="history-note-icon" aria-hidden="true">ⓘ</span><div><strong>ההיסטוריה נשמרת בדפדפן הזה בלבד.</strong><small>לשמירה או להעברה למכשיר אחר, אפשר לייצא את הקישורים לקובץ.</small></div></div>
-      <p id="history-status" role="status" aria-live="polite" style="min-height:20px;margin:0 2px 12px;color:#dce5ff;font-size:12px"></p>
+      <p id="history-status" role="status" aria-live="polite" style="min-height:20px;margin:0 2px 12px;color:#65758b;font-size:12px"></p>
       <div class="history-list" id="history-list"><div class="history-empty">קישורים שתיצור יופיעו כאן.</div></div>
     </section>
     <div class="export-overlay" id="export-overlay" hidden>
@@ -787,7 +787,7 @@
       });
       [exportPdfButton, exportXlsxButton, exportTxtButton, copyAllHistoryButton].forEach(button => {
         button.addEventListener("click", () => {
-          if (readHistory().length) exportDialogStatus.textContent = "";
+          if (!exportOverlay.hidden) closeExportDialog();
         });
       });
       function exportRows() {
