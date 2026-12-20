@@ -295,6 +295,7 @@
       display: flex; align-items: center; justify-content: space-between;
       gap: 14px; margin-bottom: 18px;
     }
+    .history-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
     .history-page-head h2 {
       margin: 0; color: #f4f6ff; font-size: clamp(23px, 5vw, 30px);
       letter-spacing: -.035em;
@@ -370,11 +371,10 @@
     <section class="history" id="history-page" aria-labelledby="history-heading">
       <div class="history-page-head">
         <h2 id="history-heading">היסטוריית פניות</h2>
-        <button class="back-shortener" id="back-shortener" type="button">→ חזרה לקיצור</button>
+        <div class="history-tools"><button class="clear-history" id="clear-history" type="button" hidden>מחיקת כל ההיסטוריה</button><button class="back-shortener" id="back-shortener" type="button">→ חזרה לקיצור</button></div>
       </div>
       <div class="history-head">
         <h2>היסטוריית קישורים</h2>
-        <button class="clear-history" id="clear-history" type="button" hidden>מחיקת כל ההיסטוריה</button>
       </div>
       <div class="history-list" id="history-list"><div class="history-empty">קישורים שתיצור יופיעו כאן.</div></div>
     </section>
