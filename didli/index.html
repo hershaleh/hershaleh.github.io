@@ -222,6 +222,24 @@
       font-size: 13px;
     }
     .new-link:hover { background: #f5f7fb; }
+    .history { margin-top: 24px; }
+    .history-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 2px 12px; }
+    .history-head h2 { margin: 0; font-size: 18px; }
+    .clear-history { min-height: 34px; padding: 0 10px; color: #9b3b3b; border: 1px solid #f0dddd; background: #fff; font-size: 12px; }
+    .clear-history:hover { background: #fff5f5; }
+    .history-empty { padding: 17px; border: 1px dashed #d8e0eb; border-radius: 14px; color: var(--muted); background: rgba(255,255,255,.65); font-size: 13px; text-align: center; }
+    .history-list { display: grid; gap: 12px; }
+    .history-item { padding: 16px; border: 1px solid #e1e7f0; border-radius: 15px; background: #fff; box-shadow: 0 4px 14px rgba(31,48,79,.04); }
+    .history-title { margin: 0 0 12px; color: var(--ink); font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+    .history-field { margin-top: 9px; }
+    .history-label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .history-url { display: block; color: #315ee8; font-size: 12px; direction: ltr; text-align: left; overflow-wrap: anywhere; text-decoration: none; }
+    .history-url:hover { text-decoration: underline; }
+    .history-actions { display: flex; gap: 8px; margin-top: 13px; }
+    .history-actions button { min-height: 37px; padding: 0 11px; font-size: 12px; }
+    .history-copy { color: white; background: #237a60; }
+    .history-open { color: #315ee8; border: 1px solid #dce5fb; background: #fff; }
+    .history-delete { margin-right: auto; color: #9b3b3b; border: 1px solid #f0dddd; background: #fff; }
     .footnote {
       margin: 20px 4px 0;
       color: #8490a2;
@@ -270,6 +288,13 @@
         <button class="new-link" id="new-link-button" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg> בצע שוב</button>
       </section>
     </section>
+    <section class="history" aria-labelledby="history-heading">
+      <div class="history-head">
+        <h2 id="history-heading">היסטוריית קישורים</h2>
+        <button class="clear-history" id="clear-history" type="button" hidden>מחיקת כל ההיסטוריה</button>
+      </div>
+      <div class="history-list" id="history-list"><div class="history-empty">קישורים שתיצור יופיעו כאן.</div></div>
+    </section>
     <p class="footnote">יצירת הכתובת המקוצרת מתבצעת באמצעות שירות <a href="https://did.li/" target="_blank" rel="noopener noreferrer">דידלי</a>. הכתובת המקורית נשלחת לשירות לצורך עיבוד הבקשה.</p>
   </main>
 
@@ -287,7 +312,116 @@
       const openButton = document.getElementById("open-button");
       const pasteButton = document.getElementById("paste-button");
       const newLinkButton = document.getElementById("new-link-button");
+      const historyList = document.getElementById("history-list");
+      const clearHistoryButton = document.getElementById("clear-history");
+      const HISTORY_KEY = "didli-link-history-v1";
       let currentShortUrl = "";
+
+      function readHistory() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+          return Array.isArray(saved) ? saved.filter(item => item && typeof item.originalUrl === "string" && typeof item.shortUrl === "string") : [];
+        } catch { return []; }
+      }
+
+      function writeHistory(items) {
+        try {
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(items));
+          return true;
+        } catch (error) {
+          console.warn("Could not save Didli history:", error);
+          return false;
+        }
+      }
+
+      function addToHistory(item) {
+        const items = readHistory();
+        const existing = items.findIndex(entry => entry.shortUrl === item.shortUrl);
+        if (existing !== -1) items.splice(existing, 1);
+        items.unshift(item);
+        return writeHistory(items);
+      }
+
+      function renderHistory() {
+        const items = readHistory();
+        historyList.replaceChildren();
+        clearHistoryButton.hidden = items.length === 0;
+        if (!items.length) {
+          const empty = document.createElement("div");
+          empty.className = "history-empty";
+          empty.textContent = "קישורים שתיצור יופיעו כאן.";
+          historyList.appendChild(empty);
+          return;
+        }
+
+        items.forEach((item, index) => {
+          const card = document.createElement("article");
+          card.className = "history-item";
+          const title = document.createElement("h3");
+          title.className = "history-title";
+          title.textContent = item.title || "דף ללא כותרת";
+          card.appendChild(title);
+
+          const originalField = document.createElement("div");
+          originalField.className = "history-field";
+          const originalLabel = document.createElement("span");
+          originalLabel.className = "history-label";
+          originalLabel.textContent = "כתובת מקורית";
+          const originalLink = document.createElement("a");
+          originalLink.className = "history-url";
+          originalLink.href = item.originalUrl;
+          originalLink.target = "_blank";
+          originalLink.rel = "noopener noreferrer";
+          originalLink.textContent = item.originalUrl;
+          originalField.append(originalLabel, originalLink);
+          card.appendChild(originalField);
+
+          const shortField = document.createElement("div");
+          shortField.className = "history-field";
+          const shortLabel = document.createElement("span");
+          shortLabel.className = "history-label";
+          shortLabel.textContent = "קישור מקוצר";
+          const shortAnchor = document.createElement("a");
+          shortAnchor.className = "history-url";
+          shortAnchor.href = item.shortUrl;
+          shortAnchor.target = "_blank";
+          shortAnchor.rel = "noopener noreferrer";
+          shortAnchor.textContent = item.shortUrl;
+          shortField.append(shortLabel, shortAnchor);
+          card.appendChild(shortField);
+
+          const actions = document.createElement("div");
+          actions.className = "history-actions";
+          const copy = document.createElement("button");
+          copy.type = "button";
+          copy.className = "history-copy";
+          copy.textContent = "העתקה";
+          copy.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(item.shortUrl);
+              copy.textContent = "הועתק ✓";
+            } catch { copy.textContent = "ההעתקה נכשלה"; }
+          });
+          const open = document.createElement("button");
+          open.type = "button";
+          open.className = "history-open";
+          open.textContent = "פתיחה ↗";
+          open.addEventListener("click", () => window.open(item.shortUrl, "_blank", "noopener,noreferrer"));
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "history-delete";
+          remove.textContent = "מחיקה";
+          remove.addEventListener("click", () => {
+            const latest = readHistory();
+            latest.splice(index, 1);
+            writeHistory(latest);
+            renderHistory();
+          });
+          actions.append(copy, open, remove);
+          card.appendChild(actions);
+          historyList.appendChild(card);
+        });
+      }
 
       function setStatus(message, isError = true) {
         status.textContent = message;
@@ -356,7 +490,9 @@
           result.hidden = false;
           document.getElementById("result-heading").textContent = "הכתובת המקוצרת נוצרה בהצלחה";
           copyButton.textContent = "העתקת כתובת";
-          setStatus("הכתובת המקוצרת נוצרה בהצלחה.", false);
+          const saved = addToHistory({ title: data.title ? String(data.title) : "", originalUrl: parsed.href, shortUrl: currentShortUrl, createdAt: Date.now() });
+          renderHistory();
+          setStatus(saved ? "הכתובת המקוצרת נוצרה בהצלחה ונשמרה בהיסטוריה." : "הכתובת נוצרה, אך לא ניתן לשמור אותה בהיסטוריה. ייתכן שאחסון הדפדפן מלא.", false);
         } catch (error) {
           console.error("Didli request failed:", error);
           if (error.name === "AbortError") {
@@ -422,6 +558,14 @@
       openButton.addEventListener("click", () => {
         if (currentShortUrl) window.open(currentShortUrl, "_blank", "noopener,noreferrer");
       });
+
+      clearHistoryButton.addEventListener("click", () => {
+        if (!window.confirm("למחוק את כל היסטוריית הקישורים מהמכשיר הזה?")) return;
+        writeHistory([]);
+        renderHistory();
+      });
+
+      renderHistory();
 
       input.addEventListener("input", () => {
         if (!result.hidden) result.hidden = true;
