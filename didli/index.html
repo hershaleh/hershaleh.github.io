@@ -265,6 +265,7 @@
       font-size: 23px;
     }
     .top-actions { display: flex; justify-content: center; margin: 0 0 22px; }
+    .top-actions[hidden] { display: none !important; }
     .history-nav {
       min-height: 43px; padding: 0 17px; color: #e8edff;
       border: 1px solid rgba(177, 193, 255, .28);
@@ -296,6 +297,48 @@
       gap: 14px; margin-bottom: 18px;
     }
     .history-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .history-note {
+      margin: 0 0 18px; padding: 15px 17px; border: 1px solid rgba(178,197,255,.22);
+      border-radius: 15px; color: #dce5ff; background: rgba(255,255,255,.075);
+      font-size: 13px; line-height: 1.7;
+    }
+    .history-note strong { color: #fff; }
+    .history-note small { display: block; margin-top: 3px; color: #b8c5e5; font-size: 12px; }
+    .export-history, .import-history {
+      min-height: 37px; padding: 0 12px; color: #e8edff;
+      border: 1px solid rgba(191,203,255,.28); background: rgba(255,255,255,.09); font-size: 12px;
+    }
+    .export-history:hover, .import-history:hover { background: rgba(255,255,255,.16); }
+    .history-item {
+      position: relative; overflow: hidden; padding: 0; border: 1px solid #dce5f4;
+      border-radius: 18px; background: #fff; box-shadow: 0 12px 30px rgba(0,0,0,.16);
+    }
+    .history-item::before {
+      content: ""; position: absolute; inset: 0 0 0 auto; width: 4px;
+      background: linear-gradient(180deg,#6278f4,#25a99a);
+    }
+    .history-card-inner { padding: 18px 20px 17px; }
+    .history-card-top { display: flex; align-items: flex-start; gap: 12px; }
+    .history-number {
+      display: grid; place-items: center; flex: 0 0 34px; height: 34px;
+      border-radius: 11px; color: #4058c8; background: #edf1ff; font-size: 12px; font-weight: 800;
+    }
+    .history-title { margin: 0 0 3px; color: #182743; font-size: 15px; line-height: 1.5; }
+    .history-subtitle { color: #8793a8; font-size: 11px; }
+    .history-fields { display: grid; gap: 10px; margin-top: 15px; }
+    .history-field {
+      min-width: 0; padding: 10px 12px; border: 1px solid #edf0f6;
+      border-radius: 11px; background: #f8faff;
+    }
+    .history-label { margin-bottom: 5px; color: #78869d; font-size: 10px; letter-spacing: .02em; }
+    .history-url { color: #3157c9; font-size: 12px; line-height: 1.55; }
+    .history-field.short-field { border-color: #dcece8; background: #f3faf8; }
+    .history-field.short-field .history-url { color: #16775f; font-weight: 750; }
+    .history-actions { padding-top: 13px; border-top: 1px solid #edf0f6; }
+    .history-actions button { border-radius: 9px; }
+    .history-copy { background: linear-gradient(100deg,#2d9278,#21765f); }
+    .history-open { border-color: #dce4fb; background: #f7f8ff; }
+    .history-delete { border-color: #f1e1e1; background: #fffafa; }
     .history-page-head h2 {
       margin: 0; color: #f4f6ff; font-size: clamp(23px, 5vw, 30px);
       letter-spacing: -.035em;
@@ -370,12 +413,10 @@
     </section>
     <section class="history" id="history-page" aria-labelledby="history-heading">
       <div class="history-page-head">
-        <h2 id="history-heading">היסטוריית פניות</h2>
-        <div class="history-tools"><button class="clear-history" id="clear-history" type="button" hidden>מחיקת כל ההיסטוריה</button><button class="back-shortener" id="back-shortener" type="button">→ חזרה לקיצור</button></div>
+        <h2 id="history-heading">היסטוריית קיצורים</h2>
+        <div class="history-tools"><button class="export-history" id="export-history" type="button">↓ ייצוא גיבוי</button><button class="import-history" id="import-history" type="button">↑ ייבוא גיבוי</button><input id="import-file" type="file" accept="application/json,.json" hidden><button class="clear-history" id="clear-history" type="button" hidden>מחיקת כל ההיסטוריה</button><button class="back-shortener" id="back-shortener" type="button">→ חזרה לקיצור</button></div>
       </div>
-      <div class="history-head">
-        <h2>היסטוריית קישורים</h2>
-      </div>
+      <div class="history-note"><strong>ההיסטוריה נשמרת מקומית בדפדפן הזה בלבד.</strong> היא אינה מסתנכרנת אוטומטית בין מחשבים או בין גלישה רגילה לגלישה בסתר.<small>כדי להעביר קישורים למכשיר אחר, ייצא קובץ גיבוי וייבא אותו שם.</small></div>
       <div class="history-list" id="history-list"><div class="history-empty">קישורים שתיצור יופיעו כאן.</div></div>
     </section>
     <p class="footnote">יצירת הכתובת המקוצרת מתבצעת באמצעות שירות <a href="https://did.li/" target="_blank" rel="noopener noreferrer">דידלי</a>. הכתובת המקורית נשלחת לשירות לצורך עיבוד הבקשה.</p>
@@ -401,6 +442,9 @@
       const historyPage = document.getElementById("history-page");
       const showHistoryButton = document.getElementById("show-history");
       const backShortenerButton = document.getElementById("back-shortener");
+      const exportHistoryButton = document.getElementById("export-history");
+      const importHistoryButton = document.getElementById("import-history");
+      const importFileInput = document.getElementById("import-file");
       const HISTORY_KEY = "didli-link-history-v1";
       let currentShortUrl = "";
 
@@ -444,55 +488,60 @@
         items.forEach((item, index) => {
           const card = document.createElement("article");
           card.className = "history-item";
+          const inner = document.createElement("div");
+          inner.className = "history-card-inner";
+          const top = document.createElement("div");
+          top.className = "history-card-top";
+          const number = document.createElement("span");
+          number.className = "history-number";
+          number.textContent = String(index + 1).padStart(2, "0");
+          const heading = document.createElement("div");
+          heading.style.minWidth = "0";
           const title = document.createElement("h3");
           title.className = "history-title";
           title.textContent = item.title || "דף ללא כותרת";
-          card.appendChild(title);
+          const subtitle = document.createElement("div");
+          subtitle.className = "history-subtitle";
+          subtitle.textContent = item.createdAt ? new Date(item.createdAt).toLocaleString("he-IL") : "קישור שמור";
+          heading.append(title, subtitle);
+          top.append(number, heading);
+          inner.appendChild(top);
 
-          const originalField = document.createElement("div");
-          originalField.className = "history-field";
-          const originalLabel = document.createElement("span");
-          originalLabel.className = "history-label";
-          originalLabel.textContent = "כתובת מקורית";
-          const originalLink = document.createElement("a");
-          originalLink.className = "history-url";
-          originalLink.href = item.originalUrl;
-          originalLink.target = "_blank";
-          originalLink.rel = "noopener noreferrer";
-          originalLink.textContent = item.originalUrl;
-          originalField.append(originalLabel, originalLink);
-          card.appendChild(originalField);
-
-          const shortField = document.createElement("div");
-          shortField.className = "history-field";
-          const shortLabel = document.createElement("span");
-          shortLabel.className = "history-label";
-          shortLabel.textContent = "קישור מקוצר";
-          const shortAnchor = document.createElement("a");
-          shortAnchor.className = "history-url";
-          shortAnchor.href = item.shortUrl;
-          shortAnchor.target = "_blank";
-          shortAnchor.rel = "noopener noreferrer";
-          shortAnchor.textContent = item.shortUrl;
-          shortField.append(shortLabel, shortAnchor);
-          card.appendChild(shortField);
+          const fields = document.createElement("div");
+          fields.className = "history-fields";
+          function addField(labelText, value, className) {
+            const field = document.createElement("div");
+            field.className = "history-field" + (className ? " " + className : "");
+            const label = document.createElement("span");
+            label.className = "history-label";
+            label.textContent = labelText;
+            const link = document.createElement("a");
+            link.className = "history-url";
+            link.href = value;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = value;
+            field.append(label, link);
+            fields.appendChild(field);
+          }
+          addField("הכתובת המקורית", item.originalUrl, "");
+          addField("הקישור המקוצר", item.shortUrl, "short-field");
+          inner.appendChild(fields);
 
           const actions = document.createElement("div");
           actions.className = "history-actions";
           const copy = document.createElement("button");
           copy.type = "button";
           copy.className = "history-copy";
-          copy.textContent = "העתקה";
+          copy.textContent = "העתקת קישור";
           copy.addEventListener("click", async () => {
-            try {
-              await navigator.clipboard.writeText(item.shortUrl);
-              copy.textContent = "הועתק ✓";
-            } catch { copy.textContent = "ההעתקה נכשלה"; }
+            try { await navigator.clipboard.writeText(item.shortUrl); copy.textContent = "הועתק ✓"; }
+            catch { copy.textContent = "ההעתקה נכשלה"; }
           });
           const open = document.createElement("button");
           open.type = "button";
           open.className = "history-open";
-          open.textContent = "פתיחה ↗";
+          open.textContent = "פתיחת קישור ↗";
           open.addEventListener("click", () => window.open(item.shortUrl, "_blank", "noopener,noreferrer"));
           const remove = document.createElement("button");
           remove.type = "button";
@@ -500,14 +549,16 @@
           remove.textContent = "מחיקה";
           remove.addEventListener("click", () => {
             const latest = readHistory();
-            latest.splice(index, 1);
+            const position = latest.findIndex(entry => entry.shortUrl === item.shortUrl);
+            if (position !== -1) latest.splice(position, 1);
             writeHistory(latest);
             renderHistory();
           });
           actions.append(copy, open, remove);
-          card.appendChild(actions);
+          inner.appendChild(actions);
+          card.appendChild(inner);
           historyList.appendChild(card);
-        });
+        });;
       }
 
       function setStatus(message, isError = true) {
@@ -646,6 +697,51 @@
         if (currentShortUrl) window.open(currentShortUrl, "_blank", "noopener,noreferrer");
       });
 
+      exportHistoryButton.addEventListener("click", () => {
+        const items = readHistory();
+        const blob = new Blob([JSON.stringify({ format: "didli-history", version: 1, exportedAt: new Date().toISOString(), items }, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "didli-history-" + new Date().toISOString().slice(0,10) + ".json";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        setStatus("קובץ הגיבוי הורד.", false);
+      });
+
+      importHistoryButton.addEventListener("click", () => importFileInput.click());
+      importFileInput.addEventListener("change", async () => {
+        const file = importFileInput.files && importFileInput.files[0];
+        if (!file) return;
+        try {
+          const data = JSON.parse(await file.text());
+          const incoming = Array.isArray(data) ? data : data && data.items;
+          if (!Array.isArray(incoming)) throw new Error("קובץ הגיבוי אינו במבנה מוכר.");
+          const valid = incoming.filter(item => {
+            if (!item || typeof item.originalUrl !== "string" || typeof item.shortUrl !== "string") return false;
+            try {
+              const original = new URL(item.originalUrl);
+              const shortened = new URL(item.shortUrl);
+              return ["http:", "https:"].includes(original.protocol) && ["http:", "https:"].includes(shortened.protocol);
+            } catch { return false; }
+          });
+          if (!valid.length && incoming.length) throw new Error("לא נמצאו בקובץ קישורים תקינים.");
+          const merged = readHistory();
+          const known = new Set(merged.map(item => item.shortUrl));
+          let added = 0;
+          valid.forEach(item => {
+            if (!known.has(item.shortUrl)) { merged.push(item); known.add(item.shortUrl); added++; }
+          });
+          if (!writeHistory(merged)) throw new Error("לא ניתן לשמור את הייבוא. ייתכן שאחסון הדפדפן מלא.");
+          renderHistory();
+          setStatus("הייבוא הושלם: נוספו " + added + " קישורים חדשים.", false);
+        } catch (error) {
+          setStatus(error.message || "לא ניתן לקרוא את קובץ הגיבוי.");
+        } finally { importFileInput.value = ""; }
+      });
+
       clearHistoryButton.addEventListener("click", () => {
         if (!window.confirm("למחוק את כל היסטוריית הקישורים מהמכשיר הזה?")) return;
         writeHistory([]);
@@ -656,12 +752,14 @@
         shortenCard.hidden = true;
         document.querySelector(".top-actions").hidden = true;
         historyPage.classList.add("visible");
+        document.querySelector(".footnote").hidden = true;
         renderHistory();
       });
       backShortenerButton.addEventListener("click", () => {
         historyPage.classList.remove("visible");
         shortenCard.hidden = false;
         document.querySelector(".top-actions").hidden = false;
+        document.querySelector(".footnote").hidden = false;
       });
 
       renderHistory();
