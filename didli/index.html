@@ -260,7 +260,7 @@
       </form>
 
       <section class="result" id="result" aria-live="polite" hidden>
-        <div class="result-heading"><span aria-hidden="true">✓</span> הכתובת המקוצרת נוצרה בהצלחה</div>
+        <div class="result-heading" id="result-heading"><span aria-hidden="true">✓</span> הכתובת המקוצרת נוצרה בהצלחה</div>
         <a class="result-link" id="short-link" href="#" target="_blank" rel="noopener noreferrer"></a>
         <div class="result-title" id="page-name"></div>
         <div class="actions">
@@ -315,6 +315,18 @@
           return;
         }
 
+        if (parsed.hostname.toLowerCase() === "did.li" && /^\/[A-Za-z0-9_-]+\/?$/.test(parsed.pathname)) {
+          currentShortUrl = "https://did.li/" + parsed.pathname.split("/").filter(Boolean)[0];
+          shortLink.href = currentShortUrl;
+          shortLink.textContent = currentShortUrl;
+          pageName.textContent = "לא נשלחה בקשת קיצור חדשה.";
+          document.getElementById("result-heading").textContent = "הכתובת שהזנת כבר מקוצרת";
+          result.hidden = false;
+          copyButton.textContent = "העתקת כתובת";
+          setStatus("זוהתה כתובת של דידלי. לא נוצר קישור נוסף.", false);
+          return;
+        }
+
         submit.disabled = true;
         submit.textContent = "מייצר כתובת…";
         setStatus("הבקשה נשלחת לשירות…", false);
@@ -342,7 +354,8 @@
           shortLink.textContent = currentShortUrl;
           pageName.textContent = data.title ? String(data.title) : "";
           result.hidden = false;
-          copyButton.textContent = "העתקת הקישור";
+          document.getElementById("result-heading").textContent = "הכתובת המקוצרת נוצרה בהצלחה";
+          copyButton.textContent = "העתקת כתובת";
           setStatus("הכתובת המקוצרת נוצרה בהצלחה.", false);
         } catch (error) {
           console.error("Didli request failed:", error);
