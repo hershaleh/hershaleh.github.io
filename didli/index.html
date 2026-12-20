@@ -314,6 +314,40 @@
       border: 1px solid #dfe5ee; background: #fff; font-size: 12px;
     }
     .back-shortener:hover { background: #f5f7fb; }
+    .history-page-head { align-items:center; }
+    .history-heading-group h2 { margin:0; }
+    .history-heading-group p { margin:6px 0 0; color:#8490a2; font-size:13px; }
+    .history-tools { gap:10px; }
+    .export-history { min-height:43px; padding:0 17px; border-radius:11px; color:#fff; background:#315ee8; border:1px solid #315ee8; font-size:13px; box-shadow:0 5px 13px rgba(49,94,232,.17); }
+    .export-history:hover { background:#2449c4; }
+    .history-note { display:flex; align-items:flex-start; gap:11px; padding:15px 17px; }
+    .history-note-icon { flex:0 0 25px; display:grid; place-items:center; width:25px; height:25px; border-radius:50%; color:#315ee8; background:#edf2ff; font-size:15px; }
+    .history-note small { margin-top:3px; }
+    .export-overlay[hidden] { display:none !important; }
+    .export-overlay { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:18px; background:rgba(19,29,48,.48); backdrop-filter:blur(5px); animation:overlay-in .18s ease both; }
+    .export-dialog { position:relative; width:min(100%,440px); padding:30px; border:1px solid #e3e9f2; border-radius:22px; background:#fff; box-shadow:0 25px 80px rgba(14,27,51,.24); text-align:center; animation:dialog-in .22s ease both; }
+    .export-close { position:absolute; top:13px; left:13px; width:34px; min-height:34px; border:1px solid #e8edf4; border-radius:10px; color:#66758b; background:#fff; font-size:22px; line-height:1; }
+    .export-dialog-icon { display:grid; place-items:center; width:48px; height:48px; margin:0 auto 14px; border-radius:15px; color:#315ee8; background:#edf2ff; font-size:26px; font-weight:700; }
+    .export-dialog h3 { margin:0; color:#1c2b43; font-size:21px; }
+    .export-dialog-intro { margin:8px 0 21px; color:#7b8799; font-size:13px; }
+    .export-options { display:grid; gap:9px; text-align:right; }
+    .export-option { display:flex; align-items:center; gap:13px; width:100%; min-height:72px; padding:11px 13px; border:1px solid #e5eaf2; border-radius:13px; background:#fff; text-align:right; transition:border-color .15s,background .15s,transform .15s; }
+    .export-option:hover { border-color:#b9c9fa; background:#f8faff; transform:translateY(-1px); }
+    .option-icon { display:grid; place-items:center; flex:0 0 43px; height:43px; border-radius:11px; font-size:11px; font-weight:800; }
+    .pdf-icon { color:#bd4545; background:#fff0f0; }
+    .excel-icon { color:#238052; background:#eaf7ef; }
+    .txt-icon { color:#4965b9; background:#eef2ff; }
+    .copy-icon { color:#8b60b6; background:#f5effb; font-size:21px; }
+    .export-option strong,.export-option small { display:block; }
+    .export-option strong { color:#26364f; font-size:13px; }
+    .export-option small { margin-top:4px; color:#8792a3; font-size:11px; font-weight:400; }
+    .option-arrow { margin-right:auto; color:#a2adbd; font-size:17px; }
+    .export-dialog-foot { margin:17px 0 0; color:#8994a5; font-size:11px; line-height:1.6; }
+    .export-dialog-status { min-height:18px; margin:10px 0 0; color:#26765c; font-size:12px; }
+    @keyframes overlay-in { from {opacity:0} to {opacity:1} }
+    @keyframes dialog-in { from {opacity:0;transform:translateY(9px) scale(.98)} to {opacity:1;transform:translateY(0) scale(1)} }
+    @media(max-width:520px) { .history-page-head { align-items:flex-start; flex-direction:column; } .history-tools { width:100%; justify-content:space-between; } .export-dialog { padding:26px 19px; } }
+    @media(prefers-reduced-motion:reduce) { .export-overlay,.export-dialog { animation:none!important; } }
     .history-head { display: none; }
     .history-empty {
       padding: 30px 18px; border: 1px dashed #d8e0eb;
@@ -427,13 +461,29 @@
     </section>
     <section class="history" id="history-page" aria-labelledby="history-heading">
       <div class="history-page-head">
-        <h2 id="history-heading">היסטוריית קיצורים</h2>
-        <div class="history-tools"><button class="export-history" id="export-pdf" type="button">PDF</button><button class="export-history" id="export-xlsx" type="button">Excel</button><button class="export-history" id="export-txt" type="button">TXT</button><button class="export-history" id="copy-all-history" type="button">העתקת הכול</button><button class="clear-history" id="clear-history" type="button" hidden>מחיקת כל ההיסטוריה</button><button class="back-shortener" id="back-shortener" type="button">→ חזרה לקיצור</button></div>
+        <div class="history-heading-group"><h2 id="history-heading">היסטוריית קיצורים</h2><p>כל הקישורים שיצרת, במקום אחד.</p></div>
+        <div class="history-tools"><button class="export-history" id="open-export" type="button"><span aria-hidden="true">↓</span> ייצוא והעתקה</button><button class="clear-history" id="clear-history" type="button" hidden>מחיקת כל ההיסטוריה</button><button class="back-shortener" id="back-shortener" type="button">→ חזרה לקיצור</button></div>
       </div>
-      <div class="history-note"><strong>ההיסטוריה נשמרת מקומית בדפדפן הזה בלבד.</strong> היא אינה מסתנכרנת אוטומטית בין מחשבים או בין גלישה רגילה לגלישה בסתר.<small>אפשר לשמור עותק לקריאה, להעתקה או לניהול באמצעות אפשרויות הייצוא.</small></div>
+      <div class="history-note"><span class="history-note-icon" aria-hidden="true">ⓘ</span><div><strong>ההיסטוריה נשמרת בדפדפן הזה בלבד.</strong><small>לשמירה או להעברה למכשיר אחר, אפשר לייצא את הקישורים לקובץ.</small></div></div>
       <p id="history-status" role="status" aria-live="polite" style="min-height:20px;margin:0 2px 12px;color:#dce5ff;font-size:12px"></p>
       <div class="history-list" id="history-list"><div class="history-empty">קישורים שתיצור יופיעו כאן.</div></div>
     </section>
+    <div class="export-overlay" id="export-overlay" hidden>
+      <section class="export-dialog" role="dialog" aria-modal="true" aria-labelledby="export-dialog-title">
+        <button class="export-close" id="close-export" type="button" aria-label="סגירה">×</button>
+        <div class="export-dialog-icon">↓</div>
+        <h3 id="export-dialog-title">ייצוא היסטוריית הקישורים</h3>
+        <p class="export-dialog-intro">בחר איך לשמור או להעתיק את כל הקישורים שלך.</p>
+        <div class="export-options">
+          <button class="export-option" id="export-pdf" type="button"><span class="option-icon pdf-icon">PDF</span><span><strong>מסמך PDF</strong><small>מסמך מעוצב לקריאה ולהדפסה</small></span><span class="option-arrow">←</span></button>
+          <button class="export-option" id="export-xlsx" type="button"><span class="option-icon excel-icon">XLSX</span><span><strong>גיליון Excel</strong><small>טבלה למיון, סינון וניהול</small></span><span class="option-arrow">←</span></button>
+          <button class="export-option" id="export-txt" type="button"><span class="option-icon txt-icon">TXT</span><span><strong>קובץ טקסט</strong><small>רשימה פשוטה ונוחה להעתקה</small></span><span class="option-arrow">←</span></button>
+          <button class="export-option" id="copy-all-history" type="button"><span class="option-icon copy-icon">⧉</span><span><strong>העתקת הכול ללוח</strong><small>העתקת כל הרשומות בפורמט קריא</small></span><span class="option-arrow">←</span></button>
+        </div>
+        <p class="export-dialog-foot">הייצוא כולל את כל הרשומות: שם הדף, הכתובת המקורית, הקישור המקוצר ותאריך היצירה.</p>
+        <p class="export-dialog-status" id="export-dialog-status" role="status" aria-live="polite"></p>
+      </section>
+    </div>
     <p class="footnote">יצירת הכתובת המקוצרת מתבצעת באמצעות שירות <a href="https://did.li/" target="_blank" rel="noopener noreferrer">דידלי</a>. הכתובת המקורית נשלחת לשירות לצורך עיבוד הבקשה.</p>
   </main>
 
@@ -457,6 +507,10 @@
       const historyPage = document.getElementById("history-page");
       const showHistoryButton = document.getElementById("show-history");
       const backShortenerButton = document.getElementById("back-shortener");
+      const openExportButton = document.getElementById("open-export");
+      const exportOverlay = document.getElementById("export-overlay");
+      const closeExportButton = document.getElementById("close-export");
+      const exportDialogStatus = document.getElementById("export-dialog-status");
       const exportPdfButton = document.getElementById("export-pdf");
       const exportXlsxButton = document.getElementById("export-xlsx");
       const exportTxtButton = document.getElementById("export-txt");
@@ -714,6 +768,28 @@
         if (currentShortUrl) window.open(currentShortUrl, "_blank", "noopener,noreferrer");
       });
 
+      function openExportDialog() {
+        exportDialogStatus.textContent = "";
+        exportOverlay.hidden = false;
+        closeExportButton.focus();
+      }
+      function closeExportDialog() {
+        exportOverlay.hidden = true;
+        openExportButton.focus();
+      }
+      openExportButton.addEventListener("click", openExportDialog);
+      closeExportButton.addEventListener("click", closeExportDialog);
+      exportOverlay.addEventListener("click", event => {
+        if (event.target === exportOverlay) closeExportDialog();
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !exportOverlay.hidden) closeExportDialog();
+      });
+      [exportPdfButton, exportXlsxButton, exportTxtButton, copyAllHistoryButton].forEach(button => {
+        button.addEventListener("click", () => {
+          if (readHistory().length) exportDialogStatus.textContent = "";
+        });
+      });
       function exportRows() {
         return readHistory().map(item => ({
           title: item.title || "דף ללא כותרת",
