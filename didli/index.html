@@ -96,6 +96,19 @@
       font-weight: 750;
     }
     .input-wrap { position: relative; }
+    input { padding-right: 88px; }
+    .paste {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      min-height: 41px;
+      padding: 0 12px;
+      color: #315ee8;
+      border: 1px solid #dce5fb;
+      background: #f5f7ff;
+      font-size: 12px;
+    }
+    .paste:hover { background: #eaf0ff; }
     input {
       width: 100%;
       min-height: 57px;
@@ -193,6 +206,16 @@
       background: white;
     }
     .open:hover { background: #f1f5ff; }
+    .new-link {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 10px;
+      color: #52627a;
+      border: 1px solid #dfe5ee;
+      background: #fff;
+      font-size: 13px;
+    }
+    .new-link:hover { background: #f5f7fb; }
     .footnote {
       margin: 20px 4px 0;
       color: #8490a2;
@@ -224,6 +247,7 @@
         <div class="input-wrap">
           <input id="long-url" name="url" type="url" inputmode="url" autocomplete="url"
             placeholder="https://example.com/כתובת-ארוכה" required>
+          <button class="paste" id="paste-button" type="button">הדבקה</button>
         </div>
         <button class="submit" id="submit-button" type="submit">קיצור כתובת</button>
         <p class="status" id="status" role="status" aria-live="polite"></p>
@@ -237,6 +261,7 @@
           <button class="copy" id="copy-button" type="button">העתקת כתובת</button>
           <button class="open" id="open-button" type="button">פתיחת כתובת ↗</button>
         </div>
+        <button class="new-link" id="new-link-button" type="button">מחיקת הקישור ויצירת קישור חדש</button>
       </section>
     </section>
     <p class="footnote">יצירת הכתובת המקוצרת מתבצעת באמצעות שירות <a href="https://did.li/" target="_blank" rel="noopener noreferrer">דידלי</a>. הכתובת המקורית נשלחת לשירות לצורך עיבוד הבקשה.</p>
@@ -254,6 +279,8 @@
       const pageName = document.getElementById("page-name");
       const copyButton = document.getElementById("copy-button");
       const openButton = document.getElementById("open-button");
+      const pasteButton = document.getElementById("paste-button");
+      const newLinkButton = document.getElementById("new-link-button");
       let currentShortUrl = "";
 
       function setStatus(message, isError = true) {
@@ -316,6 +343,35 @@
           submit.disabled = false;
           submit.textContent = "קיצור כתובת";
         }
+      });
+
+      pasteButton.addEventListener("click", async () => {
+        try {
+          const pasted = await navigator.clipboard.readText();
+          if (!pasted.trim()) {
+            setStatus("הלוח ריק. יש להעתיק כתובת תחילה.");
+            return;
+          }
+          input.value = pasted.trim();
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          setStatus("הכתובת הודבקה. ניתן להמשיך לקיצור.", false);
+          input.focus();
+        } catch {
+          setStatus("הדפדפן לא אפשר גישה ללוח. ניתן להדביק בתיבה באמצעות Ctrl+V.");
+          input.focus();
+        }
+      });
+
+      newLinkButton.addEventListener("click", () => {
+        currentShortUrl = "";
+        shortLink.removeAttribute("href");
+        shortLink.textContent = "";
+        pageName.textContent = "";
+        input.value = "";
+        result.hidden = true;
+        setStatus("");
+        copyButton.textContent = "העתקת כתובת";
+        input.focus();
       });
 
       copyButton.addEventListener("click", async () => {
