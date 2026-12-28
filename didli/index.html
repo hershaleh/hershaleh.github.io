@@ -807,6 +807,7 @@
             }
             if (!/^https:\/\//i.test(shortUrl)) throw new Error("השירות לא החזיר קישור תקין.");
           }
+          if (password) title = "קישור מוגן בסיסמה · Spoo.me";
           currentShortUrl = shortUrl;
           shortLink.href = currentShortUrl;
           shortLink.textContent = currentShortUrl;
