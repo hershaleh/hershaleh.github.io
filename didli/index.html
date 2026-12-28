@@ -101,6 +101,7 @@
     }
     .input-wrap { position: relative; }
     input { padding-right: 88px; }
+    select.provider-select { width:100%; min-height:49px; margin-top:13px; padding:0 13px; border:1.5px solid var(--line); border-radius:12px; color:var(--ink); background:#fbfcfe; font:inherit; font-size:14px; }
     .paste {
       position: absolute;
       top: 8px;
@@ -444,6 +445,14 @@
             placeholder="https://example.com/כתובת-ארוכה" required>
           <button class="paste" id="paste-button" type="button" aria-label="הדבקה מהלוח" title="הדבקה מהלוח"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-2"/><path d="M10 3h4a2 2 0 0 1 2 2v2h-8V5a2 2 0 0 1 2-2Z"/><path d="M16 11v7m-3-3 3 3 3-3"/></svg></button>
         </div>
+        <label for="shortener-provider" style="margin-top:17px">שירות הקיצור</label>
+        <select class="provider-select" id="shortener-provider" name="provider">
+          <option value="didli">דידלי (ברירת מחדל)</option>
+          <option value="urlvanish">URLVanish</option>
+          <option value="4lin">4Lin</option>
+          <option value="isgd">is.gd</option>
+          <option value="vgd">v.gd</option>
+        </select>
         <button class="submit" id="submit-button" type="submit">קיצור כתובת</button>
         <p class="status" id="status" role="status" aria-live="polite"></p>
       </form>
@@ -484,7 +493,7 @@
         <p class="export-dialog-status" id="export-dialog-status" role="status" aria-live="polite"></p>
       </section>
     </div>
-    <p class="footnote">יצירת הכתובת המקוצרת מתבצעת באמצעות שירות <a href="https://did.li/" target="_blank" rel="noopener noreferrer">דידלי</a>. הכתובת המקורית נשלחת לשירות לצורך עיבוד הבקשה.</p>
+    <p class="footnote">הכתובת המקורית נשלחת לשירות הקיצור שבחרתם לצורך יצירת הקישור. שירותים חיצוניים כפופים לתנאי השימוש ולמגבלות שלהם.</p>
   </main>
 
   <script>
@@ -492,6 +501,7 @@
       const API = "https://6ejpppqpkh.execute-api.eu-west-1.amazonaws.com/Prod/create";
       const form = document.getElementById("shorten-form");
       const input = document.getElementById("long-url");
+      const providerSelect = document.getElementById("shortener-provider");
       const submit = document.getElementById("submit-button");
       const status = document.getElementById("status");
       const result = document.getElementById("result");
@@ -675,11 +685,15 @@
         setStatus("הבקשה נשלחת לשירות…", false);
 
         try {
-          const response = await fetch(API, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ url: parsed.href })
-          });
+          const provider = providerSelect.value;
+          let shortUrl = "";
+          let title = "";
+          if (provider === "didli") {
+            const response = await fetch(API, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ url: parsed.href })
+            });
           if (!response.ok) {
             if (response.status === 429) throw new Error("השירות קיבל יותר מדי בקשות. כדאי להמתין מעט ולנסות שוב.");
             if (response.status >= 500) throw new Error("שירות הקיצור אינו זמין כרגע. יש לנסות שוב בעוד כמה דקות.");
@@ -692,14 +706,30 @@
             throw new Error("לא התקבל קוד קיצור תקין מהשירות.");
           }
 
-          currentShortUrl = "https://did.li/" + encodeURIComponent(data.code);
+            shortUrl = "https://did.li/" + encodeURIComponent(data.code);
+            title = data.title ? String(data.title) : "";
+          } else {
+            const encoded = encodeURIComponent(parsed.href);
+            let endpoint;
+            if (provider === "urlvanish") endpoint = "https://urlvanish.com/api/shorten?url=" + encoded;
+            else if (provider === "4lin") endpoint = "https://4lin.uk/api.php?action=shorten&url=" + encoded;
+            else if (provider === "isgd") endpoint = "https://is.gd/create.php?format=json&url=" + encoded;
+            else if (provider === "vgd") endpoint = "https://v.gd/create.php?format=json&url=" + encoded;
+            else throw new Error("שירות הקיצור שנבחר אינו מוכר.");
+            const response = await fetch(endpoint, { method: "GET" });
+            if (!response.ok) throw new Error("השירות החיצוני החזיר שגיאה (קוד " + response.status + ").");
+            const data = await response.json();
+            shortUrl = data.shorturl || data.short_url || "";
+            if (!shortUrl || !/^https:\/\//i.test(shortUrl)) throw new Error(data.error || data.message || "השירות לא החזיר קישור תקין.");
+          }
+          currentShortUrl = shortUrl;
           shortLink.href = currentShortUrl;
           shortLink.textContent = currentShortUrl;
-          pageName.textContent = data.title ? String(data.title) : "";
+          pageName.textContent = title;
           result.hidden = false;
           document.getElementById("result-heading").textContent = "הכתובת המקוצרת נוצרה בהצלחה";
           copyButton.textContent = "העתקת כתובת";
-          const saved = addToHistory({ title: data.title ? String(data.title) : "", originalUrl: parsed.href, shortUrl: currentShortUrl, createdAt: Date.now() });
+          const saved = addToHistory({ title, originalUrl: parsed.href, shortUrl: currentShortUrl, createdAt: Date.now() });
           renderHistory();
           setStatus(saved ? "הכתובת המקוצרת נוצרה בהצלחה ונשמרה בהיסטוריה." : "הכתובת נוצרה, אך לא ניתן לשמור אותה בהיסטוריה. ייתכן שאחסון הדפדפן מלא.", !saved);
         } catch (error) {
