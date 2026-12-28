@@ -479,7 +479,7 @@
         </div>
         <div class="password-field" id="password-field" hidden>
           <label for="link-password">סיסמה לפתיחת הקישור</label>
-          <input class="password-input" id="link-password" type="password" autocomplete="new-password" minlength="8" placeholder="לפחות 8 תווים, כולל אות, מספר וסימן מיוחד">
+          <input class="password-input" id="link-password" type="password" autocomplete="new-password" minlength="4" dir="auto" placeholder="לפחות 4 תווים — אפשר בעברית ובכל שפה">
           <p class="password-note">קישורים מוגני סיסמה נוצרים באמצעות Spoo.me. הסיסמה תישמר אצל השירות הזה, ולא בהיסטוריה המקומית.</p>
         </div>
         <button class="submit" id="submit-button" type="submit">קיצור כתובת</button>
@@ -731,8 +731,8 @@
         }
 
         const password = protectLink.checked ? linkPassword.value : "";
-        if (protectLink.checked && (!/^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/.test(password))) {
-          setStatus("הסיסמה חייבת להכיל לפחות 8 תווים, אות באנגלית, מספר וסימן מיוחד.");
+        if (protectLink.checked && Array.from(password).length < 4) {
+          setStatus("הסיסמה צריכה להכיל לפחות 4 תווים. אפשר להשתמש בעברית או בכל שפה.");
           linkPassword.focus();
           return;
         }
