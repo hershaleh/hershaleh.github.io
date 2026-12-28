@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>קישור מוגן בסיסמה · דידלי</title>
+  <style>
+    :root{color-scheme:light;--ink:#172235;--muted:#66758b;--line:#e3e9f1;--blue:#315ee8;--bg:#f3f6fb}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:28px 16px;display:grid;place-items:center;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 12% 8%,rgba(83,124,255,.12),transparent 34rem),radial-gradient(ellipse at 90% 90%,rgba(48,180,139,.10),transparent 30rem),var(--bg)}
+    main{width:min(100%,460px);padding:clamp(25px,6vw,40px);border:1px solid rgba(220,228,239,.9);border-radius:24px;background:#fff;box-shadow:0 22px 65px rgba(31,48,79,.10)}
+    .brand{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:25px;color:#34445e;font-size:14px;font-weight:750}
+    .mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;color:white;background:linear-gradient(145deg,#5379f5,#294bd0);font-size:19px}
+    .lock{width:54px;height:54px;margin:0 auto 17px;display:grid;place-items:center;border-radius:17px;background:#eef2ff;color:#315ee8;font-size:25px}
+    h1{margin:0;text-align:center;font-size:25px;letter-spacing:-.03em}
+    .intro{margin:12px 0 25px;color:var(--muted);font-size:14px;line-height:1.75;text-align:center}
+    label{display:block;margin-bottom:8px;color:#34445e;font-size:13px;font-weight:750}
+    input{width:100%;min-height:53px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;outline:none;background:#fbfcfe;color:var(--ink);font:inherit;font-size:16px}
+    input:focus{border-color:#7895f4;box-shadow:0 0 0 4px rgba(49,94,232,.10)}
+    button{width:100%;min-height:52px;margin-top:13px;border:0;border-radius:12px;background:var(--blue);color:#fff;font:inherit;font-weight:750;cursor:pointer}
+    button:hover{background:#2449c4}button:disabled{opacity:.65;cursor:wait}
+    .status{min-height:24px;margin:13px 1px 0;color:#b33b3b;font-size:13px;line-height:1.6;text-align:center}
+    .foot{margin-top:20px;color:#8490a2;font-size:11px;line-height:1.7;text-align:center}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand"><span class="mark">↗</span><span>דידלי · קיצור קישורים</span></div>
+    <div class="lock" aria-hidden="true">🔒</div>
+    <h1>הקישור מוגן בסיסמה</h1>
+    <p class="intro">כדי לפתוח את הכתובת, יש להזין את הסיסמה שקיבלת ממי ששלח לך את הקישור.</p>
+    <form id="unlock-form">
+      <label for="password">סיסמה</label>
+      <input id="password" type="password" minlength="4" autocomplete="current-password" dir="auto" required autofocus>
+      <button id="unlock" type="submit">פתיחת הקישור</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </form>
+    <p class="foot">הפענוח מתבצע במכשיר שלך. הסיסמה אינה נשלחת לשירות קיצור הקישורים.</p>
+  </main>
+  <script>
+    (() => {
+      const form = document.getElementById("unlock-form");
+      const passwordInput = document.getElementById("password");
+      const button = document.getElementById("unlock");
+      const status = document.getElementById("status");
+      const fromBase64Url = value => {
+        let base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+        base64 += "=".repeat((4 - base64.length % 4) % 4);
+        const binary = atob(base64);
+        return Uint8Array.from(binary, character => character.charCodeAt(0));
+      };
+      let payload;
+      try {
+        if (!location.hash || location.hash.length < 10) throw new Error("missing");
+        payload = JSON.parse(new TextDecoder().decode(fromBase64Url(location.hash.slice(1))));
+        if (!payload || payload.v !== 1 || payload.i !== 310000 || !payload.s || !payload.n || !payload.c) throw new Error("invalid");
+      } catch {
+        form.hidden = true;
+        status.textContent = "הקישור חסר או פגום. בקש מהשולח לשלוח אותו מחדש.";
+        return;
+      }
+
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const password = passwordInput.value;
+        if (Array.from(password).length < 4) {
+          status.textContent = "הסיסמה צריכה להכיל לפחות 4 תווים.";
+          passwordInput.focus();
+          return;
+        }
+        button.disabled = true;
+        button.textContent = "מפענח את הקישור…";
+        status.textContent = "";
+        try {
+          if (!window.crypto || !crypto.subtle) throw new Error("unsupported");
+          const encoder = new TextEncoder();
+          const material = await crypto.subtle.importKey("raw", encoder.encode(password.normalize("NFC")), "PBKDF2", false, ["deriveKey"]);
+          const key = await crypto.subtle.deriveKey(
+            { name: "PBKDF2", salt: fromBase64Url(payload.s), iterations: payload.i, hash: "SHA-256" },
+            material,
+            { name: "AES-GCM", length: 256 },
+            false,
+            ["decrypt"]
+          );
+          const plaintext = await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: fromBase64Url(payload.n) },
+            key,
+            fromBase64Url(payload.c)
+          );
+          const destination = new URL(new TextDecoder().decode(plaintext));
+          if (destination.protocol !== "http:" && destination.protocol !== "https:") throw new Error("invalid-destination");
+          status.style.color = "#26765c";
+          status.textContent = "הסיסמה נכונה. מעביר אותך לכתובת…";
+          button.textContent = "הקישור נפתח";
+          location.replace(destination.href);
+        } catch (error) {
+          if (error.message === "unsupported") {
+            status.textContent = "הדפדפן אינו תומך בפענוח המאובטח. כדאי לנסות דפדפן מעודכן.";
+          } else {
+            status.textContent = "הסיסמה שגויה או שהקישור פגום. אפשר לנסות שוב.";
+          }
+          button.disabled = false;
+          button.textContent = "פתיחת הקישור";
+          passwordInput.focus();
+          passwordInput.select();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
