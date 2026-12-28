@@ -54,8 +54,9 @@
       };
       let payload;
       try {
-        if (!location.hash || location.hash.length < 10) throw new Error("missing");
-        payload = JSON.parse(new TextDecoder().decode(fromBase64Url(location.hash.slice(1))));
+        const token = new URLSearchParams(location.search).get("d");
+        if (!token || token.length < 10) throw new Error("missing");
+        payload = JSON.parse(new TextDecoder().decode(fromBase64Url(token)));
         if (!payload || payload.v !== 1 || payload.i !== 310000 || !payload.s || !payload.n || !payload.c) throw new Error("invalid");
       } catch {
         form.hidden = true;
