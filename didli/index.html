@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101827">
-  <meta name="description" content="קיצור קישורים פשוט ומהיר באמצעות דידלי.">
+  <meta name="description" content="קיצור קישורים פשוט ומהיר באמצעות did.li.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="קיצור קישורים">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -460,7 +460,7 @@
           <div class="provider-field">
             <label for="shortener-provider">שירות הקיצור</label>
             <select class="provider-select" id="shortener-provider" name="provider">
-              <option value="didli">דידלי</option>
+              <option value="didli">did.li</option>
               <option value="urlvanish">URLVanish</option>
               <option value="4lin">4Lin</option>
               <option value="isgd">is.gd</option>
@@ -738,7 +738,7 @@
           document.getElementById("result-heading").textContent = "הכתובת שהזנת כבר מקוצרת";
           result.hidden = false;
           copyButton.textContent = "העתקת כתובת";
-          setStatus("זוהתה כתובת של דידלי. לא נוצר קישור נוסף.", false);
+          setStatus("זוהתה כתובת של did.li. לא נוצר קישור נוסף.", false);
           return;
         }
 
@@ -995,7 +995,7 @@
             <div class="field short"><b>קישור מקוצר</b><a href="${escapeHtml(item.shortUrl)}">${escapeHtml(item.shortUrl)}</a></div>
             <small>${item.createdAt ? "נוצר: " + escapeHtml(item.createdAt) : ""}</small>
           </article>`).join("");
-        printWindow.document.write(`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>גיבוי קישורים – דידלי</title><style>
+        printWindow.document.write(`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>גיבוי קישורים – did.li</title><style>
           *{box-sizing:border-box}body{margin:0;padding:38px;color:#1d2b40;background:#fff;font-family:Arial,"Segoe UI",sans-serif;direction:rtl}
           header{padding-bottom:20px;border-bottom:2px solid #315ee8;margin-bottom:22px}h1{margin:0 0 8px;color:#2449a8;font-size:27px}
           .meta{color:#65748a;font-size:12px}.entry{padding:15px 0;border-bottom:1px solid #e3e9f1;break-inside:avoid}
@@ -1004,7 +1004,7 @@
           .short{background:#f3faf7;border-color:#dceee6}.short a{color:#18765f;font-weight:bold}small{color:#8994a5;font-size:10px}
           footer{margin-top:22px;color:#8994a5;font-size:10px;text-align:center}
           @page{size:A4;margin:16mm}@media print{body{padding:0}.entry{break-inside:avoid}}
-        </style></head><body><header><h1>קיצור קישורים</h1><div class="meta">גיבוי היסטוריית קישורים · הופק בתאריך ${escapeHtml(new Date().toLocaleString("he-IL"))} · ${rows.length} קישורים</div></header>${cards}<footer>נוצר באמצעות שירות קיצור הקישורים של דידלי</footer><script>window.onload=()=>window.print();<\/script></body></html>`);
+        </style></head><body><header><h1>קיצור קישורים</h1><div class="meta">גיבוי היסטוריית קישורים · הופק בתאריך ${escapeHtml(new Date().toLocaleString("he-IL"))} · ${rows.length} קישורים</div></header>${cards}<footer>נוצר באמצעות שירות קיצור הקישורים של did.li</footer><script>window.onload=()=>window.print();<\/script></body></html>`);
         printWindow.document.close();
         historyStatus.textContent = "נפתח מסמך להדפסה. בחלון ההדפסה אפשר לבחור ״שמירה כ-PDF״.";
       });
