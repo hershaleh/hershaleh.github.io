@@ -706,7 +706,7 @@
           return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
         };
         const payload = JSON.stringify({ v: 1, i: 310000, s: toBase64Url(salt), n: toBase64Url(iv), c: toBase64Url(new Uint8Array(ciphertext)) });
-        return new URL("protected.html#" + toBase64Url(encoder.encode(payload)), window.location.href).href;
+        return new URL("protected.html?d=" + toBase64Url(encoder.encode(payload)), window.location.href).href;
       }
 
       form.addEventListener("submit", async (event) => {
